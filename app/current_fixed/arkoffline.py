@@ -382,13 +382,13 @@ class Fetcher:
             self.pause_until = max(self.pause_until, time.monotonic() + wait)
         log("  ! сайт просит притормозить (%s), пауза %d с" % (why, wait))
 
-    def fetch(self, urlpath, dest, query="", size=None, patch=False, timeout=60):
+    def fetch(self, urlpath, dest, query="", size=None, patch=False, timeout=60, attempts=4):
         """Скачивает файл в dest. True — готово, None — файла нет на сайте (404)."""
         last = None
         all_404 = True
         for host in hosts_for(urlpath, self.site, self.assets):
             url = url_of(host, urlpath, query)
-            for attempt in range(4):
+            for attempt in range(attempts):
                 self._throttle()
                 try:
                     req = Request(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"})
@@ -418,12 +418,14 @@ class Fetcher:
                             break
                         time.sleep(5)
                         continue
-                    time.sleep(3 * (attempt + 1))
+                    if attempt + 1 < attempts:  # D3: после последней попытки не ждём
+                        time.sleep(3 * (attempt + 1))
                 # D2: обрыв при чтении целиком (HTML/JS/CSS) даёт http.client.IncompleteRead — тоже повторяем
                 except (URLError, socket.timeout, ConnectionError, TimeoutError, OSError, HTTPException) as e:
                     last = str(getattr(e, "reason", e))
                     all_404 = False
-                    time.sleep(3 * (attempt + 1))
+                    if attempt + 1 < attempts:  # D3: после последней попытки не ждём
+                        time.sleep(3 * (attempt + 1))
             # следующий хост
         if all_404:
             return None
@@ -1521,7 +1523,8 @@ def make_handler(root, fetcher, app, ru=None, sync=None, extra=None):
                     disk = alt
             if not os.path.exists(disk) and app.fill and path not in gone:
                 try:
-                    ok = fetcher.fetch(path, disk, parts.query, None, needs_patch(path), timeout=30)
+                    # D3: читатель ждёт ответа — одна попытка на хост, без пауз между повторами
+                    ok = fetcher.fetch(path, disk, parts.query, None, needs_patch(path), timeout=30, attempts=1)
                     if not ok:
                         gone.add(path)
                     else:
