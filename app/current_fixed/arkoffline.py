@@ -595,11 +595,14 @@ class Mirror:
             log("\nСТОП: %s. Подождите час и запустите снова — скачивание продолжится." % e)
         finally:
             self.state.save()
+            err_path = os.path.join(self.state.dir, "errors.txt")
             if self.errors or self.missing:
-                with open(os.path.join(self.state.dir, "errors.txt"), "w", encoding="utf-8") as f:
+                with open(err_path, "w", encoding="utf-8") as f:
                     f.write("\n".join(self.errors))
                     if self.missing:
                         f.write("\n\n# нет на сайте (404):\n" + "\n".join(self.missing))
+            elif not self.dry and os.path.exists(err_path):
+                os.remove(err_path)  # D4: старый список ошибок не должен пережить успешный запуск
         log("Готово за %s. Ошибок: %d, отсутствует на сайте: %d%s" % (
             "%d мин %d с" % divmod(int(time.time() - t0), 60), len(self.errors), len(self.missing),
             " (список в _state/errors.txt; просто запустите update ещё раз)" if self.errors else ""))
