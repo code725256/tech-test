@@ -142,7 +142,7 @@ def build_site(revision=1):
         cover_colors["ch02"] = (170, 40, 90)
         story_fp["ch02"] = "b2"
 
-    data_ver = "1"
+    data_ver = str(revision)  # метка versions.js?v= меняется с ревизией, как на настоящем сайте
     f["/index.html"] = INDEX_HTML.replace("{ver}", data_ver).encode("utf-8")
     f["/story.html"] = STORY_HTML.replace("{ver}", data_ver).encode("utf-8")
     f["/comic.html"] = COMIC_HTML.replace("{ver}", data_ver).encode("utf-8")

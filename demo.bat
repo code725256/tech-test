@@ -32,9 +32,9 @@ echo === Шаг 4. На сайте изменилась одна глава: к�
 "%PY%" "app\v2\arkoffline.py" update --dir "%COPY%"
 pause
 
-echo === Шаг 5. Обрыв передачи картинки без известного размера: v1 и v2 ===
-"%PY%" -m pytest tests --app v1 -q -p no:cacheprovider -k "D1 or demo"
-"%PY%" -m pytest tests --app v2 -q -p no:cacheprovider -k "D1 or demo"
+echo === Шаг 5. Дефекты D1 (обрыв файла) и D3 (зависание без сети): v1 и v2 ===
+"%PY%" -m pytest tests --app v1 -q -p no:cacheprovider -k "D1 or D3"
+"%PY%" -m pytest tests --app v2 -q -p no:cacheprovider -k "D1 or D3"
 pause
 
 echo === Шаг 6. Все тесты на v1 и v2 ===

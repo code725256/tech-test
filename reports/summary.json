@@ -1,0 +1,358 @@
+{
+  "note": "Результаты из reports/<версия>/junit.xml и coverage.json. time_real_s — реальное время теста.",
+  "requirements": {
+    "R1": "Первый запуск update скачивает все файлы сайта без ошибок.",
+    "R2": "Повторный запуск не скачивает заново неизменённые файлы содержимого.",
+    "R3": "Обновление скачивает только изменившиеся файлы.",
+    "R4": "Команда serve отдаёт скачанную копию: страницы, файлы, частичные ответы (Range).",
+    "R5": "Файл, которого нет на сайте (404), попадает в список отсутствующих; загрузка остальных продолжается.",
+    "R6": "Временные сбои (500, обрыв, таймаут) обрабатываются повторной попыткой; итоговый файл цел.",
+    "R7": "Постоянная ошибка не останавливает программу: файл записывается в errors.txt, остальные скачиваются.",
+    "R8": "При ответе 429 программа делает паузу и повторяет запрос.",
+    "R9": "Оборванный файл не сохраняется как целый.",
+    "R10": "Без сети программа завершается понятным сообщением без traceback и не портит уже скачанное.",
+    "R11": "Повреждённый state.json не мешает запуску: копия восстанавливается.",
+    "R12": "Ни сервер, ни загрузка не выходят за пределы папки копии.",
+    "R13": "Неверный заголовок Range обрабатывается корректно (416 или полный ответ), сервер продолжает работать.",
+    "R14": "serve без сети отвечает на отсутствующий файл быстро (до 5 с) и после восстановления сети снова пробует докачать.",
+    "R15": "errors.txt отражает только последний запуск."
+  },
+  "requirements_covered": {
+    "covered": 15,
+    "total": 15,
+    "percent": 100.0
+  },
+  "totals": {
+    "v1": {
+      "run_at": "2026-12-25T00:08:30.973086+05:00",
+      "total": 21,
+      "passed": 15,
+      "failed": 6,
+      "pass_rate_percent": 71.4,
+      "code_coverage": {
+        "statements": 597,
+        "covered": 506,
+        "missing": 91,
+        "percent": 84.8
+      }
+    },
+    "v2": null
+  },
+  "cases": [
+    {
+      "id": "TC-01",
+      "title": "Полная загрузка сайта",
+      "kind": "позитивный",
+      "requirement": "R1",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 0.6,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-02",
+      "title": "Повторный запуск без лишних загрузок",
+      "kind": "позитивный",
+      "requirement": "R2",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 0.366,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-03",
+      "title": "Обновление только изменённой главы",
+      "kind": "позитивный",
+      "requirement": "R3",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 0.367,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-04",
+      "title": "Чтение копии через локальный сервер",
+      "kind": "позитивный",
+      "requirement": "R4",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 0.306,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-05",
+      "title": "Файл отсутствует на сайте (404)",
+      "kind": "негативный",
+      "requirement": "R5",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 0.245,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-06",
+      "title": "Временная ошибка 500 (2 раза)",
+      "kind": "негативный",
+      "requirement": "R6",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 0.246,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-07",
+      "title": "Постоянная ошибка 500",
+      "kind": "негативный",
+      "requirement": "R7",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 0.244,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-08",
+      "title": "Ответ 429 Too Many Requests",
+      "kind": "негативный",
+      "requirement": "R8",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 0.213,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-09",
+      "title": "Таймаут: сервер завис",
+      "kind": "негативный",
+      "requirement": "R6",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 1.243,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-10",
+      "title": "Обрыв файла неизвестного размера",
+      "kind": "негативный",
+      "requirement": "R9",
+      "defect": "D1",
+      "v1": {
+        "result": "failed",
+        "time_real_s": 0.295,
+        "message": "AssertionError: сохранён оборванный файл: 261 байт из 522"
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-11",
+      "title": "Обрыв HTML/JS/CSS",
+      "kind": "негативный",
+      "requirement": "R6",
+      "defect": "D2",
+      "v1": {
+        "result": "failed",
+        "time_real_s": 0.179,
+        "message": "AssertionError: Папка: C:\\Users\\Kazakhstan Code\\AppData\\Local\\Temp\\pytest-of-Kazakhstan Code\\pytest-38\\test_TC11_D2_cut_text_file0\\копия сайта"
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-12",
+      "title": "Обрыв файла известного размера",
+      "kind": "негативный",
+      "requirement": "R9",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 0.243,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-13",
+      "title": "Нет сети при первом запуске",
+      "kind": "негативный",
+      "requirement": "R10",
+      "defect": "H1",
+      "v1": {
+        "result": "failed",
+        "time_real_s": 8.243,
+        "message": "AssertionError: программа завершилась исключением OSError('не нашёл js/versions.js на странице — сайт изменился, скрипт нужно обновить') — в консоли был бы traceback"
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-14",
+      "title": "Нет сети при обновлении",
+      "kind": "негативный",
+      "requirement": "R10",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 16.624,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-15",
+      "title": "Повреждённый state.json",
+      "kind": "негативный",
+      "requirement": "R11",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 0.536,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-16",
+      "title": "Выход за пределы папки через serve",
+      "kind": "негативный",
+      "requirement": "R12",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 0.305,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-17",
+      "title": "Выход за пределы папки через список файлов",
+      "kind": "негативный",
+      "requirement": "R12",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 0.301,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-18",
+      "title": "Неверный заголовок Range",
+      "kind": "негативный",
+      "requirement": "R13",
+      "defect": null,
+      "v1": {
+        "result": "passed",
+        "time_real_s": 0.306,
+        "message": ""
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-19",
+      "title": "serve без сети: время ответа",
+      "kind": "негативный",
+      "requirement": "R14",
+      "defect": "D3",
+      "v1": {
+        "result": "failed",
+        "time_real_s": 8.337,
+        "message": "AssertionError: ответ занял бы 68.1 с (реально 8.11 с + виртуальные паузы 60.0 с)"
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-20",
+      "title": "serve: докачка после восстановления сети",
+      "kind": "негативный",
+      "requirement": "R14",
+      "defect": "H2",
+      "v1": {
+        "result": "failed",
+        "time_real_s": 8.445,
+        "message": "AssertionError: после восстановления сети файл всё ещё считается отсутствующим (код 404)"
+      },
+      "v2": {
+        "result": "not run"
+      }
+    },
+    {
+      "id": "TC-21",
+      "title": "Устаревший errors.txt после успешного запуска",
+      "kind": "негативный",
+      "requirement": "R15",
+      "defect": "D4",
+      "v1": {
+        "result": "failed",
+        "time_real_s": 0.226,
+        "message": "AssertionError: errors.txt остался от прошлого запуска"
+      },
+      "v2": {
+        "result": "not run"
+      }
+    }
+  ]
+}

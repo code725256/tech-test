@@ -11,10 +11,15 @@ if not exist "%PY%" (
 )
 
 set "RC=0"
-for %%V in (v1 v2) do call :run %%V
+rem Можно запустить одну версию: run_tests.bat v1
+set "VERSIONS=%~1"
+if "%VERSIONS%"=="" set "VERSIONS=v1 v2"
+for %%V in (%VERSIONS%) do call :run %%V
+"%PY%" "tools\make_summary.py"
 echo.
 echo Отчёты: reports\v1\report.html и reports\v2\report.html
 echo Покрытие кода: reports\v1\coverage\index.html и reports\v2\coverage\index.html
+echo Сводка: reports\summary.json
 exit /b %RC%
 
 :run
@@ -29,6 +34,7 @@ if errorlevel 1 (
     set "RC=1"
 )
 "%PY%" -m coverage report --data-file="reports\%V%\.coverage" > "reports\%V%\coverage.txt"
+"%PY%" -m coverage json --data-file="reports\%V%\.coverage" -o "reports\%V%\coverage.json" -q
 "%PY%" -m coverage html --data-file="reports\%V%\.coverage" -d "reports\%V%\coverage" -q
 type "reports\%V%\coverage.txt"
 exit /b 0

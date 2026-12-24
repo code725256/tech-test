@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="21" time="48.172" timestamp="2026-12-25T00:08:30.973086+05:00" hostname="CodeLaptop"><testcase classname="tests.test_error_handling" name="test_TC01_full_download" time="0.600" /><testcase classname="tests.test_error_handling" name="test_TC02_repeat_run_no_extra_downloads" time="0.366" /><testcase classname="tests.test_error_handling" name="test_TC03_update_only_changed" time="0.367" /><testcase classname="tests.test_error_handling" name="test_TC04_serve_reads_copy" time="0.306" /><testcase classname="tests.test_error_handling" name="test_TC05_missing_file_404" time="0.245" /><testcase classname="tests.test_error_handling" name="test_TC06_temporary_500" time="0.246" /><testcase classname="tests.test_error_handling" name="test_TC07_permanent_500" time="0.244" /><testcase classname="tests.test_error_handling" name="test_TC08_rate_limit_429" time="0.213" /><testcase classname="tests.test_error_handling" name="test_TC09_timeout_hang" time="1.243" /><testcase classname="tests.test_error_handling" name="test_TC10_D1_cut_unknown_size" time="0.295"><failure message="AssertionError: сохранён оборванный файл: 261 байт из 522&#10;assert b'\x89PNG\r\n...a\x01\xc2\x82' == b'\x89PNG\r\n...END\xaeB`\x82'&#10;  &#10;  Use -v to get more diff">app = &lt;module 'arkoffline_v1' from 'C:\\Users\\Kazakhstan Code\\Desktop\\ARKNIGHTS PLOT\\tech test\\app\\v1\\arkoffline.py'&gt;
+site = &lt;server.TrainingSite object at 0x0000018DA2D17290&gt;
+mirror = WindowsPath('C:/Users/Kazakhstan Code/AppData/Local/Temp/pytest-of-Kazakhstan Code/pytest-38/test_TC10_D1_cut_unknown_size0/копия сайта')
+
+    def test_TC10_D1_cut_unknown_size(app, site, mirror):
+        """R9: обрыв файла, размер которого заранее неизвестен (sitecore без размера).
+        Правильно: повторить и сохранить целый файл, либо не сохранять и записать ошибку."""
+        site.add_fault("/img/stamp.png", "cut", count=1)
+        res = harness.update(app, mirror, site)
+        assert res.error is None, res
+        f = disk(app, mirror, "/img/stamp.png")
+        full = site.files["/img/stamp.png"]
+        if f.exists():
+&gt;           assert f.read_bytes() == full, "сохранён оборванный файл: %d байт из %d" % (f.stat().st_size, len(full))
+E           AssertionError: сохранён оборванный файл: 261 байт из 522
+E           assert b'\x89PNG\r\n...a\x01\xc2\x82' == b'\x89PNG\r\n...END\xaeB`\x82'
+E             
+E             Use -v to get more diff
+
+tests\test_error_handling.py:161: AssertionError</failure></testcase><testcase classname="tests.test_error_handling" name="test_TC11_D2_cut_text_file" time="0.179"><failure message="AssertionError: Папка: C:\Users\Kazakhstan Code\AppData\Local\Temp\pytest-of-Kazakhstan Code\pytest-38\test_TC11_D2_cut_text_file0\копия сайта&#10;  Языки историй: en; разделы: stories, operators, comics, lore&#10;  [страницы] файлов всего 4, нужно скачать 4 (0 Б)&#10;    4/4 файлов, 0 Б/0 Б, ошибок 0&#10;  [скрипты и стили] файлов всего 7, нужно скачать 6 (0 Б)&#10;    6/6 файлов, 0 Б/0 Б, ошибок 1&#10;  [таблицы и скрипты] файлов всего 7, нужно скачать 6 (0 Б)&#10;    6/6 файлов, 0 Б/0 Б, ошибок 1&#10;[+12 more lines; full report in element text]">app = &lt;module 'arkoffline_v1' from 'C:\\Users\\Kazakhstan Code\\Desktop\\ARKNIGHTS PLOT\\tech test\\app\\v1\\arkoffline.py'&gt;
+site = &lt;server.TrainingSite object at 0x0000018DA2D16E40&gt;
+mirror = WindowsPath('C:/Users/Kazakhstan Code/AppData/Local/Temp/pytest-of-Kazakhstan Code/pytest-38/test_TC11_D2_cut_text_file0/копия сайта')
+
+    def test_TC11_D2_cut_text_file(app, site, mirror):
+        """R6: обрыв при передаче CSS — повтор, файл цел, ошибок нет."""
+        site.add_fault("/css/site.css", "cut", count=1)
+        res = harness.update(app, mirror, site)
+        assert res.error is None, res
+&gt;       assert "Ошибок: 0" in res.output, res.output
+E       AssertionError: Папка: C:\Users\Kazakhstan Code\AppData\Local\Temp\pytest-of-Kazakhstan Code\pytest-38\test_TC11_D2_cut_text_file0\копия сайта
+E         Языки историй: en; разделы: stories, operators, comics, lore
+E         [страницы] файлов всего 4, нужно скачать 4 (0 Б)
+E           4/4 файлов, 0 Б/0 Б, ошибок 0
+E         [скрипты и стили] файлов всего 7, нужно скачать 6 (0 Б)
+E           6/6 файлов, 0 Б/0 Б, ошибок 1
+E         [таблицы и скрипты] файлов всего 7, нужно скачать 6 (0 Б)
+E           6/6 файлов, 0 Б/0 Б, ошибок 1
+E         [шрифты, картинки сайта, поиск] файлов всего 6, нужно скачать 6 (288 Б)
+E           6/6 файлов, 288 Б/288 Б, ошибок 1
+E         [поиск по текстам (en)] файлов всего 3, нужно скачать 3 (0 Б)
+E           3/3 файлов, 0 Б/0 Б, ошибок 1
+E         [списки файлов (en): 6 разделов] файлов всего 6, нужно скачать 6 (0 Б)
+E           6/6 файлов, 0 Б/0 Б, ошибок 1
+E         [истории и медиа (en)] файлов всего 11, нужно скачать 11 (4.0 КБ)
+E           11/11 файлов, 4.0 КБ/4.0 КБ, ошибок 1
+E         Готово за 0 мин 0 с. Ошибок: 1, отсутствует на сайте: 0 (список в _state/errors.txt; просто запустите update ещё раз)
+E         
+E       assert 'Ошибок: 0' in 'Папка: C:\\Users\\Kazakhstan Code\\AppData\\Local\\Temp\\pytest-of-Kazakhstan Code\\pytest-38\\test_TC11_D2_cut_text_...отово за 0 мин 0 с. Ошибок: 1, отсутствует на сайте: 0 (список в _state/errors.txt; просто запустите update ещё раз)\n'
+E        +  where 'Папка: C:\\Users\\Kazakhstan Code\\AppData\\Local\\Temp\\pytest-of-Kazakhstan Code\\pytest-38\\test_TC11_D2_cut_text_...отово за 0 мин 0 с. Ошибок: 1, отсутствует на сайте: 0 (список в _state/errors.txt; просто запустите update ещё раз)\n' = Result(error=None)\nПапка: C:\Users\Kazakhstan Code\AppData\Local\Temp\pytest-of-Kazakhstan Code\pytest-38\test_TC11_D2...\nГотово за 0 мин 0 с. Ошибок: 1, отсутствует на сайте: 0 (список в _state/errors.txt; просто запустите update ещё раз)\n.output
+
+tests\test_error_handling.py:171: AssertionError</failure></testcase><testcase classname="tests.test_error_handling" name="test_TC12_cut_known_size" time="0.243" /><testcase classname="tests.test_error_handling" name="test_TC13_H1_no_network_first_run" time="8.243"><failure message="AssertionError: программа завершилась исключением OSError('не нашёл js/versions.js на странице — сайт изменился, скрипт нужно обновить') — в консоли был бы traceback&#10;assert False">app = &lt;module 'arkoffline_v1' from 'C:\\Users\\Kazakhstan Code\\Desktop\\ARKNIGHTS PLOT\\tech test\\app\\v1\\arkoffline.py'&gt;
+site = &lt;server.TrainingSite object at 0x0000018DA2CAC710&gt;
+mirror = WindowsPath('C:/Users/Kazakhstan Code/AppData/Local/Temp/pytest-of-Kazakhstan Code/pytest-38/test_TC13_H1_no_network_first_0/копия сайта')
+
+    def test_TC13_H1_no_network_first_run(app, site, mirror):
+        """R10: первый запуск без сети — понятное сообщение о сети, без исключения (traceback)."""
+        site.stop()
+        res = harness.update(app, mirror, site)
+        ok_exit = res.error is None or (isinstance(res.error, SystemExit) and res.error.code not in (0, None))
+&gt;       assert ok_exit, "программа завершилась исключением %r — в консоли был бы traceback" % (res.error,)
+E       AssertionError: программа завершилась исключением OSError('не нашёл js/versions.js на странице — сайт изменился, скрипт нужно обновить') — в консоли был бы traceback
+E       assert False
+
+tests\test_error_handling.py:190: AssertionError</failure></testcase><testcase classname="tests.test_error_handling" name="test_TC14_no_network_during_update" time="16.624" /><testcase classname="tests.test_error_handling" name="test_TC15_corrupted_state_json" time="0.536" /><testcase classname="tests.test_error_handling" name="test_TC16_serve_path_traversal" time="0.305" /><testcase classname="tests.test_error_handling" name="test_TC17_download_path_traversal" time="0.301" /><testcase classname="tests.test_error_handling" name="test_TC18_invalid_range" time="0.306" /><testcase classname="tests.test_error_handling" name="test_TC19_D3_serve_offline_fast_404" time="8.337"><failure message="AssertionError: ответ занял бы 68.1 с (реально 8.11 с + виртуальные паузы 60.0 с)&#10;assert 68.10899999999674 &lt;= 5">app = &lt;module 'arkoffline_v1' from 'C:\\Users\\Kazakhstan Code\\Desktop\\ARKNIGHTS PLOT\\tech test\\app\\v1\\arkoffline.py'&gt;
+site = &lt;server.TrainingSite object at 0x0000018DA2C9E9F0&gt;
+mirror = WindowsPath('C:/Users/Kazakhstan Code/AppData/Local/Temp/pytest-of-Kazakhstan Code/pytest-38/test_TC19_D3_serve_offline_fas0/копия сайта')
+
+    def test_TC19_D3_serve_offline_fast_404(app, site, mirror):
+        """R14: serve без сети отвечает на отсутствующий файл быстро.
+        Порог 5 с = реальное время ответа + виртуальные паузы программы."""
+        full_download(app, site, mirror)
+        site.stop()
+        with harness.serving(app, mirror, site, fill=True) as base:
+            app.clock.reset()
+            t0 = time.monotonic()
+            code, _, _ = harness.raw_get(base, "/covers/ch09.png", timeout=30)
+            real = time.monotonic() - t0
+        total = real + app.clock.slept
+        assert code == 404
+&gt;       assert total &lt;= 5, "ответ занял бы %.1f с (реально %.2f с + виртуальные паузы %.1f с)" % (
+            total, real, app.clock.slept)
+E       AssertionError: ответ занял бы 68.1 с (реально 8.11 с + виртуальные паузы 60.0 с)
+E       assert 68.10899999999674 &lt;= 5
+
+tests\test_error_handling.py:282: AssertionError</failure></testcase><testcase classname="tests.test_error_handling" name="test_TC20_H2_serve_refetch_after_network_back" time="8.445"><failure message="AssertionError: после восстановления сети файл всё ещё считается отсутствующим (код 404)&#10;assert 404 == 200">app = &lt;module 'arkoffline_v1' from 'C:\\Users\\Kazakhstan Code\\Desktop\\ARKNIGHTS PLOT\\tech test\\app\\v1\\arkoffline.py'&gt;
+site = &lt;server.TrainingSite object at 0x0000018DA2CAC5C0&gt;
+mirror = WindowsPath('C:/Users/Kazakhstan Code/AppData/Local/Temp/pytest-of-Kazakhstan Code/pytest-38/test_TC20_H2_serve_refetch_aft0/копия сайта')
+
+    def test_TC20_H2_serve_refetch_after_network_back(app, site, mirror):
+        """R14: после сбоя сети и её восстановления serve снова пробует докачать файл."""
+        full_download(app, site, mirror)
+        cover = disk(app, mirror, "/covers/ch02.png")
+        cover.unlink()
+        site.stop()
+        with harness.serving(app, mirror, site, fill=True) as base:
+            code, _, _ = harness.raw_get(base, "/covers/ch02.png", timeout=30)
+            assert code == 404  # сети нет
+            site.start()        # сеть вернулась
+            code, _, body = harness.raw_get(base, "/covers/ch02.png", timeout=30)
+&gt;       assert code == 200, "после восстановления сети файл всё ещё считается отсутствующим (код %d)" % code
+E       AssertionError: после восстановления сети файл всё ещё считается отсутствующим (код 404)
+E       assert 404 == 200
+
+tests\test_error_handling.py:297: AssertionError</failure></testcase><testcase classname="tests.test_error_handling" name="test_TC21_D4_stale_errors_txt" time="0.226"><failure message="AssertionError: errors.txt остался от прошлого запуска&#10;assert (not True or '/covers/ch01.png' not in '/covers/ch01.png  HTTP 500'&#10; +  where True = exists()&#10; +    where exists = WindowsPath('C:/Users/Kazakhstan Code/AppData/Local/Temp/pytest-of-Kazakhstan Code/pytest-38/test_TC21_D4_stale_errors_txt0/копия сайта/_state/errors.txt').exists&#10;  &#10;  '/covers/ch01.png' is contained here:&#10;    /covers/ch01.png  HTTP 500)">app = &lt;module 'arkoffline_v1' from 'C:\\Users\\Kazakhstan Code\\Desktop\\ARKNIGHTS PLOT\\tech test\\app\\v1\\arkoffline.py'&gt;
+site = &lt;server.TrainingSite object at 0x0000018DA3176BD0&gt;
+mirror = WindowsPath('C:/Users/Kazakhstan Code/AppData/Local/Temp/pytest-of-Kazakhstan Code/pytest-38/test_TC21_D4_stale_errors_txt0/копия сайта')
+
+    def test_TC21_D4_stale_errors_txt(app, site, mirror):
+        """R15: после успешного запуска в errors.txt нет ошибок прошлого запуска."""
+        site.add_fault("/covers/ch01.png", "500")
+        harness.update(app, mirror, site)
+        assert "/covers/ch01.png" in errors_txt(mirror).read_text(encoding="utf-8")
+        site.clear_faults()
+        res = harness.update(app, mirror, site)
+        assert res.error is None and "Ошибок: 0" in res.output, res
+        f = errors_txt(mirror)
+&gt;       assert not f.exists() or "/covers/ch01.png" not in f.read_text(encoding="utf-8"), \
+            "errors.txt остался от прошлого запуска"
+E       AssertionError: errors.txt остался от прошлого запуска
+E       assert (not True or '/covers/ch01.png' not in '/covers/ch01.png  HTTP 500'
+E        +  where True = exists()
+E        +    where exists = WindowsPath('C:/Users/Kazakhstan Code/AppData/Local/Temp/pytest-of-Kazakhstan Code/pytest-38/test_TC21_D4_stale_errors_txt0/копия сайта/_state/errors.txt').exists
+E         
+E         '/covers/ch01.png' is contained here:
+E           /covers/ch01.png  HTTP 500)
+
+tests\test_error_handling.py:310: AssertionError</failure></testcase></testsuite></testsuites>
