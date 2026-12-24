@@ -1,0 +1,53 @@
+TC-34  test_TC34_server_stopped_while_reading  [current_fixed]  passed
+R19: программу выключили во время чтения — переход «Далее» не вешает страницу, есть сообщение.
+
+Ход теста:
+  программа: serve --no-fill, порт 8120
+  программа остановлена во время чтения
+  адрес после «Далее»: /side-content/terra-night-of-rap/01b
+
+Проверки:
+  [OK] страница отвечает (не зависла) — 0.02 с
+  [OK] страница не пустая — 204 символов текста
+  [OK] есть понятное сообщение — не скачано, офлайн, подключитесь
+  [OK] нет запросов наружу — []
+
+Неудачные запросы (24):
+  503 /cdn-cgi/challenge-platform/scripts/jsd/main.js  (служебный адрес Cloudflare)
+  net::ERR_ABORTED /cdn-cgi/challenge-platform/scripts/jsd/main.js  (служебный адрес Cloudflare)
+  net::ERR_CONNECTION_RESET /__sync/stream  (другое)
+  net::ERR_CONNECTION_REFUSED /__sync  (другое)
+  net::ERR_CONNECTION_REFUSED /game/en/gamedata/story/activities/act17d7/act17d7_01b.txt  (другое)
+  net::ERR_CONNECTION_REFUSED /json/summaries/en/3.json  (другое)
+  net::ERR_CONNECTION_REFUSED /img/mark-tab-32.png  (другое)
+  net::ERR_CONNECTION_REFUSED /favicon.ico  (другое)
+  net::ERR_CONNECTION_REFUSED /game/cn/gamedata/story/activities/act17d7/act17d7_01b.txt  (другое)
+  net::ERR_CONNECTION_REFUSED /img/mark-tab-64.png  (другое)
+  net::ERR_CONNECTION_REFUSED /__sync  (другое)
+  net::ERR_CONNECTION_REFUSED /__sync  (другое)
+  net::ERR_CONNECTION_REFUSED /game/en/gamedata/story/activities/act17d7/act17d7_01b.txt  (другое)
+  net::ERR_CONNECTION_REFUSED /game/cn/gamedata/story/activities/act17d7/act17d7_01b.txt  (другое)
+  net::ERR_CONNECTION_REFUSED /__sync/stream  (другое)
+  net::ERR_CONNECTION_REFUSED /__sync  (другое)
+  net::ERR_CONNECTION_REFUSED /__sync  (другое)
+  net::ERR_CONNECTION_REFUSED /fonts/roboto-condensed-latin-italic.woff2  (другое)
+  net::ERR_CONNECTION_REFUSED /fonts/inter-cyrillic-italic.woff2  (другое)
+  net::ERR_CONNECTION_REFUSED /__sync  (другое)
+  net::ERR_CONNECTION_REFUSED /__sync  (другое)
+  net::ERR_CONNECTION_REFUSED /game/en/gamedata/story/activities/act17d7/act17d7_01b.txt  (другое)
+  net::ERR_CONNECTION_REFUSED /game/cn/gamedata/story/activities/act17d7/act17d7_01b.txt  (другое)
+  net::ERR_CONNECTION_REFUSED /__sync/stream  (другое)
+
+Ошибки JS в консоли:
+
+Необработанные исключения страницы:
+
+Запросы наружу (заблокированы):
+
+Вывод программы:
+  Офлайн-копия открыта: http://localhost:8120/
+  Данные: <tmp>\reader\data
+  Изменяемое (прогресс, настройки, докачанное): <tmp>\reader\user_data
+  Общий прогресс: <tmp>\reader\user_data\progress.json (пока пусто)
+  Докачка недостающих файлов из интернета: выкл (меню RU → «Настройки»)
+  Окно не закрывайте, пока читаете. Остановить: Ctrl+C.

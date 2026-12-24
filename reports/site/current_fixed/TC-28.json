@@ -1,0 +1,59 @@
+{
+ "tc": "TC-28",
+ "test": "test_TC28_search",
+ "doc": "R16: поиск с главной находит историю из выборки и открывает её.",
+ "app": "current_fixed",
+ "outcome": "passed",
+ "error": "",
+ "seconds": 8.17,
+ "checks": [
+  {
+   "name": "страница отвечает (не зависла)",
+   "ok": true,
+   "detail": "0.02 с"
+  },
+  {
+   "name": "страница не пустая",
+   "ok": true,
+   "detail": "533 символов текста"
+  },
+  {
+   "name": "нет запросов наружу",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "в результатах есть Terra Night of Rap",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "результат открывается",
+   "ok": true,
+   "detail": "http://127.0.0.1:8120/side-content/terra-night-of-rap"
+  },
+  {
+   "name": "нет ошибок загрузки по вине программы",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "нет необработанных исключений JS",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "notes": [
+  "программа: serve --no-fill, порт 8120",
+  "после поиска адрес /search?q=terra%20night"
+ ],
+ "failed_requests": {
+  "служебный адрес Cloudflare": 2,
+  "нет в выборке": 95
+ },
+ "js_errors": [],
+ "page_errors": [],
+ "external": [],
+ "requests": 215,
+ "screenshot": "TC-28.png"
+}

@@ -1,0 +1,45 @@
+{
+ "tc": "TC-34",
+ "test": "test_TC34_server_stopped_while_reading",
+ "doc": "R19: программу выключили во время чтения — переход «Далее» не вешает страницу, есть сообщение.",
+ "app": "current",
+ "outcome": "passed",
+ "error": "",
+ "seconds": 9.62,
+ "checks": [
+  {
+   "name": "страница отвечает (не зависла)",
+   "ok": true,
+   "detail": "0.02 с"
+  },
+  {
+   "name": "страница не пустая",
+   "ok": true,
+   "detail": "204 символов текста"
+  },
+  {
+   "name": "есть понятное сообщение",
+   "ok": true,
+   "detail": "не скачано, офлайн, подключитесь"
+  },
+  {
+   "name": "нет запросов наружу",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "notes": [
+  "программа: serve --no-fill, порт 8120",
+  "программа остановлена во время чтения",
+  "адрес после «Далее»: /side-content/terra-night-of-rap/01b"
+ ],
+ "failed_requests": {
+  "служебный адрес Cloudflare": 2,
+  "другое": 22
+ },
+ "js_errors": [],
+ "page_errors": [],
+ "external": [],
+ "requests": 85,
+ "screenshot": "TC-34.png"
+}

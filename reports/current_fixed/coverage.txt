@@ -1,0 +1,6 @@
+Name                              Stmts   Miss  Cover
+-----------------------------------------------------
+app\current_fixed\arkdata.py        440    357    19%
+app\current_fixed\arkoffline.py    1836   1241    32%
+-----------------------------------------------------
+TOTAL                              2276   1598    30%

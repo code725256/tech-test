@@ -1,0 +1,61 @@
+{
+ "tc": "TC-29",
+ "test": "test_TC29_missing_image",
+ "doc": "R17: без файла фона история читается дальше.",
+ "app": "current",
+ "outcome": "passed",
+ "error": "",
+ "seconds": 13.44,
+ "checks": [
+  {
+   "name": "страница отвечает (не зависла)",
+   "ok": true,
+   "detail": "0.02 с"
+  },
+  {
+   "name": "страница не пустая",
+   "ok": true,
+   "detail": "157 символов текста"
+  },
+  {
+   "name": "нет запросов наружу",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "страница запросила удалённый фон (сбой сработал)",
+   "ok": true,
+   "detail": "[{'code': 404, 'path': '/game/en/avg/backgrounds/bg_rhodescom.webp', 'kind': 'сбой теста'}]"
+  },
+  {
+   "name": "чтение продолжается после места с фоном",
+   "ok": true,
+   "detail": "[\"They'll take these gifts of fear, shock, bewilderment, insanity, distress! These ignorant fools!\"]"
+  },
+  {
+   "name": "нет необработанных исключений JS",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "нет ошибок загрузки по вине программы",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "notes": [
+  "сбой: удалён game/en/avg/backgrounds/bg_rhodescom.webp",
+  "программа: serve --no-fill, порт 8120"
+ ],
+ "failed_requests": {
+  "служебный адрес Cloudflare": 2,
+  "сбой теста": 2,
+  "сайт просит файл, которого нет в его списках": 1,
+  "сайт сам отмечает файл как отсутствующий": 1
+ },
+ "js_errors": [],
+ "page_errors": [],
+ "external": [],
+ "requests": 96,
+ "screenshot": "TC-29.png"
+}

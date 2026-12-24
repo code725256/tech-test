@@ -1,0 +1,50 @@
+{
+ "tc": "TC-31",
+ "test": "test_TC31_missing_story_file",
+ "doc": "R18: нет файла истории — читатель видит понятное сообщение, страница не пустая и не висит.",
+ "app": "current",
+ "outcome": "passed",
+ "error": "",
+ "seconds": 5.88,
+ "checks": [
+  {
+   "name": "страница отвечает (не зависла)",
+   "ok": true,
+   "detail": "0.02 с"
+  },
+  {
+   "name": "страница не пустая",
+   "ok": true,
+   "detail": "35 символов текста"
+  },
+  {
+   "name": "есть понятное сообщение",
+   "ok": true,
+   "detail": "нет в файлах"
+  },
+  {
+   "name": "нет запросов наружу",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "нет необработанных исключений JS",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "notes": [
+  "сбой: удалён game/en/gamedata/story/activities/act3fun/level_act3fun_entry.txt",
+  "программа: serve --no-fill, порт 8120"
+ ],
+ "failed_requests": {
+  "служебный адрес Cloudflare": 2,
+  "сбой теста": 1,
+  "сайт просит файл, которого нет в его списках": 1
+ },
+ "js_errors": [],
+ "page_errors": [],
+ "external": [],
+ "requests": 56,
+ "screenshot": "TC-31.png"
+}

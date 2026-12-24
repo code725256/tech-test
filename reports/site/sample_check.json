@@ -1,0 +1,10 @@
+{
+ "checked": [
+  "game/en/audio/sound_beta_2/music/beta1_180603/m_dia_mist_intro.mp3",
+  "game/en/audio/sound_beta_2/music/beta1_180603/m_dia_mist_loop.mp3",
+  "game/en/avg/backgrounds/bg_rhodescom.webp",
+  "game/en/gamedata/story/activities/act3fun/level_act3fun_entry.txt",
+  "json/catalog.en.json"
+ ],
+ "changed": []
+}

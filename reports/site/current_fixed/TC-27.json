@@ -1,0 +1,65 @@
+{
+ "tc": "TC-27",
+ "test": "test_TC27_operator",
+ "doc": "R16: страница оператора открывается по прямому адресу, имя и портрет на месте.",
+ "app": "current_fixed",
+ "outcome": "passed",
+ "error": "",
+ "seconds": 4.11,
+ "checks": [
+  {
+   "name": "страница отвечает (не зависла)",
+   "ok": true,
+   "detail": "0.02 с"
+  },
+  {
+   "name": "страница не пустая",
+   "ok": true,
+   "detail": "11671 символов текста"
+  },
+  {
+   "name": "нет запросов наружу",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "адрес не сменился",
+   "ok": true,
+   "detail": "http://127.0.0.1:8120/operators/nearl"
+  },
+  {
+   "name": "имя оператора на странице",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "картинки оператора загружены",
+   "ok": true,
+   "detail": "3 загружено, ошибок 0"
+  },
+  {
+   "name": "нет ошибок загрузки по вине программы",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "нет необработанных исключений JS",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "notes": [
+  "программа: serve --no-fill, порт 8120",
+  "поведение сайта: он просит 2 файл(ов), которых нет в его же списках: /game/en/arts/charportraits/char_4215_buddy_2.webp, /game/en/arts/charportraits/char_4227_gallus_2.webp"
+ ],
+ "failed_requests": {
+  "служебный адрес Cloudflare": 2,
+  "нет в выборке": 469,
+  "сайт просит файл, которого нет в его списках": 6
+ },
+ "js_errors": [],
+ "page_errors": [],
+ "external": [],
+ "requests": 567,
+ "screenshot": "TC-27.png"
+}

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="16" time="276.081" timestamp="2026-12-25T03:02:32.027636+05:00" hostname="CodeLaptop"><testcase classname="tests_site.test_site" name="test_TC22_home" time="5.347" /><testcase classname="tests_site.test_site" name="test_TC23_open_story" time="5.689" /><testcase classname="tests_site.test_site" name="test_TC24_next_chapter" time="7.212" /><testcase classname="tests_site.test_site" name="test_TC25_story_images" time="12.307" /><testcase classname="tests_site.test_site" name="test_TC26_comic" time="4.548" /><testcase classname="tests_site.test_site" name="test_TC27_operator" time="4.101" /><testcase classname="tests_site.test_site" name="test_TC28_search" time="8.230" /><testcase classname="tests_site.test_site" name="test_TC29_missing_image" time="13.449" /><testcase classname="tests_site.test_site" name="test_TC30_missing_music" time="13.646" /><testcase classname="tests_site.test_site" name="test_TC31_missing_story_file" time="5.874" /><testcase classname="tests_site.test_site" name="test_TC32_broken_json" time="5.839" /><testcase classname="tests_site.test_site" name="test_TC33_unknown_address" time="4.141" /><testcase classname="tests_site.test_site" name="test_TC34_server_stopped_while_reading" time="9.639" /><testcase classname="tests_site.test_site" name="test_TC35_cut_during_refill" time="15.167"><failure message="AssertionError: повторный запрос отдаёт целую картинку: 200, 227225 из 454450 байт&#10;assert not [{'name': 'повторный запрос отдаёт целую картинку', 'ok': False, 'detail': '200, 227225 из 454450 байт'}]">case = &lt;conftest.Case object at 0x000002A0E6A5EB40&gt;
+
+    def test_TC35_cut_during_refill(case):
+        """R9: обрыв при докачке картинки не оставляет испорченный файл; следующий запрос даёт целую картинку."""
+        case.site_copy()
+        case.remove(BG)
+        src = case.start_source()
+        src.add_fault("/" + BG, "cut", 1)
+        case.note("источник: обрыв на /%s (1 раз)" % BG)
+        case.start_reader(fill=True)
+        page = case.open(STORY)
+        dismiss_hint(page)
+        read_on(page, 25)
+        case.common()
+        first = [r for r in src.log if r[1] == "/" + BG]
+        case.check("программа обратилась к источнику за картинкой", bool(first), first[:2])
+        page.reload(wait_until="load")
+        page.wait_for_timeout(1500)
+        code, body, _ = http_get(case.reader.base + "/" + BG, 30)
+        good = sample_bytes(BG)
+        case.note("повторный запрос: %s, %d из %d байт" % (code, len(body), len(good)))
+        case.check("повторный запрос отдаёт целую картинку", code == 200 and body == good,
+                   "%s, %d из %d байт" % (code, len(body), len(good)))
+        w = page.evaluate("""(u) =&gt; new Promise(ok =&gt; { const i = new Image(); i.onload = () =&gt; ok(i.naturalWidth);
+                             i.onerror = () =&gt; ok(0); i.src = u + '?again=1'; })""", "/" + BG)
+        case.check("браузер декодирует картинку", w &gt; 0, "ширина %d" % w)
+&gt;       assert_checks(case)
+
+tests_site\test_site.py:331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = &lt;conftest.Case object at 0x000002A0E6A5EB40&gt;
+
+    def assert_checks(case):
+        failed = [c for c in case.checks if not c["ok"]]
+&gt;       assert not failed, "; ".join("%s: %s" % (c["name"], c["detail"]) for c in failed)
+E       AssertionError: повторный запрос отдаёт целую картинку: 200, 227225 из 454450 байт
+E       assert not [{'name': 'повторный запрос отдаёт целую картинку', 'ok': False, 'detail': '200, 227225 из 454450 байт'}]
+
+tests_site\test_site.py:90: AssertionError</failure></testcase><testcase classname="tests_site.test_site" name="test_TC36_refill_offline_fast" time="79.415"><failure message="AssertionError: ответ не дольше 5 с: 76.3 с&#10;assert not [{'name': 'ответ не дольше 5 с', 'ok': False, 'detail': '76.3 с'}]">case = &lt;conftest.Case object at 0x000002A0E70C2B10&gt;
+
+    def test_TC36_refill_offline_fast(case):
+        """R14: докачка включена, источника нет — отсутствующая картинка отвечает 404 быстро (до 5 с)."""
+        case.site_copy()
+        case.remove(BG)
+        src = case.start_source()
+        src.stop()
+        case.note("источник выключен: порты %d и %d закрыты" % src.ports)
+        case.start_reader(fill=True)
+        # страница главы: на ней нет других отсутствующих файлов, которые тоже ждали бы докачки
+        page = case.open(CH1, wait=1000)
+        res = page.evaluate("""async (u) =&gt; { const t0 = performance.now(); const c = new AbortController();
+            const timer = setTimeout(() =&gt; c.abort(), 120000);
+            try { const r = await fetch(u, {signal: c.signal}); return [r.status, (performance.now() - t0) / 1000]; }
+            catch (e) { return [String(e), (performance.now() - t0) / 1000]; } finally { clearTimeout(timer); } }""",
+                            "/" + BG)
+        case.note("ответ на отсутствующую картинку: %s за %.1f с (реальное время)" % (res[0], res[1]))
+        case.common()
+        case.check("ответ 404", res[0] == 404, res[0])
+        case.check("ответ не дольше 5 с", res[1] &lt;= 5, "%.1f с" % res[1])
+&gt;       assert_checks(case)
+
+tests_site\test_site.py:353: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = &lt;conftest.Case object at 0x000002A0E70C2B10&gt;
+
+    def assert_checks(case):
+        failed = [c for c in case.checks if not c["ok"]]
+&gt;       assert not failed, "; ".join("%s: %s" % (c["name"], c["detail"]) for c in failed)
+E       AssertionError: ответ не дольше 5 с: 76.3 с
+E       assert not [{'name': 'ответ не дольше 5 с', 'ok': False, 'detail': '76.3 с'}]
+
+tests_site\test_site.py:90: AssertionError</failure></testcase><testcase classname="tests_site.test_site" name="test_TC37_refill_after_network_back" time="81.342"><failure message="AssertionError: после восстановления картинка докачана: 404, 19 байт&#10;assert not [{'name': 'после восстановления картинка докачана', 'ok': False, 'detail': '404, 19 байт'}]">case = &lt;conftest.Case object at 0x000002A0E6AD4650&gt;
+
+    def test_TC37_refill_after_network_back(case):
+        """R14: после сбоя сети и её восстановления докачка снова пробует скачать картинку."""
+        case.site_copy()
+        case.remove(BG)
+        src = case.start_source()
+        ports = src.ports
+        src.stop()
+        case.start_reader(fill=True)
+        code1, _, t1 = http_get(case.reader.base + "/" + BG, 150)
+        case.note("сети нет: %s за %.1f с" % (code1, t1))
+        case.check("без сети ответ 404", code1 == 404, code1)
+        src.start()
+        case.note("источник снова работает на тех же портах %d и %d" % ports)
+        page = case.open(STORY)
+        dismiss_hint(page)
+        code2, body, t2 = http_get(case.reader.base + "/" + BG, 150)
+        case.note("после восстановления: %s, %d байт за %.1f с" % (code2, len(body), t2))
+        case.common()
+        case.check("после восстановления картинка докачана", code2 == 200 and body == sample_bytes(BG),
+                   "%s, %d байт" % (code2, len(body)))
+&gt;       assert_checks(case)
+
+tests_site\test_site.py:376: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = &lt;conftest.Case object at 0x000002A0E6AD4650&gt;
+
+    def assert_checks(case):
+        failed = [c for c in case.checks if not c["ok"]]
+&gt;       assert not failed, "; ".join("%s: %s" % (c["name"], c["detail"]) for c in failed)
+E       AssertionError: после восстановления картинка докачана: 404, 19 байт
+E       assert not [{'name': 'после восстановления картинка докачана', 'ok': False, 'detail': '404, 19 байт'}]
+
+tests_site\test_site.py:90: AssertionError</failure></testcase></testsuite></testsuites>

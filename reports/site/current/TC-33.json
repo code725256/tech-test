@@ -1,0 +1,56 @@
+{
+ "tc": "TC-33",
+ "test": "test_TC33_unknown_address",
+ "doc": "R18: несуществующий адрес — понятное сообщение; отсутствующий файл — ответ 404.",
+ "app": "current",
+ "outcome": "passed",
+ "error": "",
+ "seconds": 4.12,
+ "checks": [
+  {
+   "name": "отсутствующий файл: ответ 404",
+   "ok": true,
+   "detail": "404"
+  },
+  {
+   "name": "страница отвечает (не зависла)",
+   "ok": true,
+   "detail": "0.02 с"
+  },
+  {
+   "name": "страница не пустая",
+   "ok": true,
+   "detail": "646 символов текста"
+  },
+  {
+   "name": "есть понятное сообщение",
+   "ok": true,
+   "detail": "страницы здесь нет"
+  },
+  {
+   "name": "нет запросов наружу",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "нет необработанных исключений JS",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "notes": [
+  "программа: serve --no-fill, порт 8120",
+  "файл, которого нет: 404 b'not in offline copy'",
+  "адрес после открытия: /side-content"
+ ],
+ "failed_requests": {
+  "служебный адрес Cloudflare": 4,
+  "запрос отменён страницей": 3,
+  "нет в выборке": 94
+ },
+ "js_errors": [],
+ "page_errors": [],
+ "external": [],
+ "requests": 223,
+ "screenshot": "TC-33.png"
+}

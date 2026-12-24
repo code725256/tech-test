@@ -1,0 +1,51 @@
+{
+ "tc": "TC-36",
+ "test": "test_TC36_refill_offline_fast",
+ "doc": "R14: докачка включена, источника нет — отсутствующая картинка отвечает 404 быстро (до 5 с).",
+ "app": "current",
+ "outcome": "failed",
+ "error": "tests_site\\test_site.py:90: AssertionError",
+ "seconds": 79.41,
+ "checks": [
+  {
+   "name": "страница отвечает (не зависла)",
+   "ok": true,
+   "detail": "0.02 с"
+  },
+  {
+   "name": "страница не пустая",
+   "ok": true,
+   "detail": "109 символов текста"
+  },
+  {
+   "name": "нет запросов наружу",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "ответ 404",
+   "ok": true,
+   "detail": "404"
+  },
+  {
+   "name": "ответ не дольше 5 с",
+   "ok": false,
+   "detail": "76.3 с"
+  }
+ ],
+ "notes": [
+  "сбой: удалён game/en/avg/backgrounds/bg_rhodescom.webp",
+  "источник выключен: порты 8140 и 8141 закрыты",
+  "программа: serve с докачкой из локального источника, порт 8120 (источник http://127.0.0.1:8140)",
+  "ответ на отсутствующую картинку: 404 за 76.3 с (реальное время)"
+ ],
+ "failed_requests": {
+  "служебный адрес Cloudflare": 2,
+  "сбой теста": 1
+ },
+ "js_errors": [],
+ "page_errors": [],
+ "external": [],
+ "requests": 57,
+ "screenshot": "TC-36.png"
+}

@@ -1,0 +1,49 @@
+{
+ "tc": "TC-32",
+ "test": "test_TC32_broken_json",
+ "doc": "R18: повреждён JSON каталога — главная не пустая, не висит и сообщает об ошибке.",
+ "app": "current_fixed",
+ "outcome": "passed",
+ "error": "",
+ "seconds": 6.03,
+ "checks": [
+  {
+   "name": "страница отвечает (не зависла)",
+   "ok": true,
+   "detail": "0.02 с"
+  },
+  {
+   "name": "страница не пустая",
+   "ok": true,
+   "detail": "279 символов текста"
+  },
+  {
+   "name": "есть понятное сообщение",
+   "ok": true,
+   "detail": "не удалось"
+  },
+  {
+   "name": "нет запросов наружу",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "нет необработанных исключений JS",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "notes": [
+  "сбой: json/catalog.en.json — обрезан до половины (524542 из 1049085 байт)",
+  "программа: serve --no-fill, порт 8120"
+ ],
+ "failed_requests": {
+  "служебный адрес Cloudflare": 2,
+  "нет в выборке": 93
+ },
+ "js_errors": [],
+ "page_errors": [],
+ "external": [],
+ "requests": 166,
+ "screenshot": "TC-32.png"
+}
