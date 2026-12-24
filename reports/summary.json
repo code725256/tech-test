@@ -24,7 +24,7 @@
   },
   "totals": {
     "v1": {
-      "run_at": "2026-12-25T00:08:30.973086+05:00",
+      "run_at": "2026-12-25T00:14:25.533521+05:00",
       "total": 21,
       "passed": 15,
       "failed": 6,
@@ -36,7 +36,19 @@
         "percent": 84.8
       }
     },
-    "v2": null
+    "v2": {
+      "run_at": "2026-12-25T00:15:15.791826+05:00",
+      "total": 21,
+      "passed": 21,
+      "failed": 0,
+      "pass_rate_percent": 100.0,
+      "code_coverage": {
+        "statements": 614,
+        "covered": 522,
+        "missing": 92,
+        "percent": 85.0
+      }
+    }
   },
   "cases": [
     {
@@ -47,11 +59,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.6,
+        "time_real_s": 0.499,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.476,
+        "message": ""
       }
     },
     {
@@ -62,11 +76,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.366,
+        "time_real_s": 0.258,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.257,
+        "message": ""
       }
     },
     {
@@ -77,11 +93,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.367,
+        "time_real_s": 0.335,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.321,
+        "message": ""
       }
     },
     {
@@ -92,11 +110,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.306,
+        "time_real_s": 0.291,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.246,
+        "message": ""
       }
     },
     {
@@ -107,11 +127,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.245,
+        "time_real_s": 0.182,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.245,
+        "message": ""
       }
     },
     {
@@ -122,11 +144,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.246,
+        "time_real_s": 0.185,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.195,
+        "message": ""
       }
     },
     {
@@ -137,11 +161,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.244,
+        "time_real_s": 0.241,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.243,
+        "message": ""
       }
     },
     {
@@ -152,11 +178,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.213,
+        "time_real_s": 0.23,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.286,
+        "message": ""
       }
     },
     {
@@ -167,11 +195,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 1.243,
+        "time_real_s": 1.247,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 1.263,
+        "message": ""
       }
     },
     {
@@ -182,11 +212,13 @@
       "defect": "D1",
       "v1": {
         "result": "failed",
-        "time_real_s": 0.295,
+        "time_real_s": 0.173,
         "message": "AssertionError: сохранён оборванный файл: 261 байт из 522"
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.257,
+        "message": ""
       }
     },
     {
@@ -197,11 +229,13 @@
       "defect": "D2",
       "v1": {
         "result": "failed",
-        "time_real_s": 0.179,
-        "message": "AssertionError: Папка: C:\\Users\\Kazakhstan Code\\AppData\\Local\\Temp\\pytest-of-Kazakhstan Code\\pytest-38\\test_TC11_D2_cut_text_file0\\копия сайта"
+        "time_real_s": 0.168,
+        "message": "AssertionError: Папка: C:\\Users\\Kazakhstan Code\\AppData\\Local\\Temp\\pytest-of-Kazakhstan Code\\pytest-45\\test_TC11_D2_cut_text_file0\\копия сайта"
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.247,
+        "message": ""
       }
     },
     {
@@ -212,26 +246,30 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.243,
+        "time_real_s": 0.214,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.198,
+        "message": ""
       }
     },
     {
       "id": "TC-13",
-      "title": "Нет сети при первом запуске",
+      "title": "Нет сети при первом запуске (гипотеза H1)",
       "kind": "негативный",
       "requirement": "R10",
-      "defect": "H1",
+      "defect": "D5",
       "v1": {
         "result": "failed",
-        "time_real_s": 8.243,
+        "time_real_s": 8.252,
         "message": "AssertionError: программа завершилась исключением OSError('не нашёл js/versions.js на странице — сайт изменился, скрипт нужно обновить') — в консоли был бы traceback"
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 8.254,
+        "message": ""
       }
     },
     {
@@ -242,11 +280,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 16.624,
+        "time_real_s": 16.468,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 16.473,
+        "message": ""
       }
     },
     {
@@ -257,11 +297,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.536,
+        "time_real_s": 0.551,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.595,
+        "message": ""
       }
     },
     {
@@ -272,11 +314,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.305,
+        "time_real_s": 0.26,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.305,
+        "message": ""
       }
     },
     {
@@ -287,11 +331,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.301,
+        "time_real_s": 0.305,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.32,
+        "message": ""
       }
     },
     {
@@ -302,11 +348,13 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.306,
+        "time_real_s": 0.245,
         "message": ""
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.305,
+        "message": ""
       }
     },
     {
@@ -317,26 +365,30 @@
       "defect": "D3",
       "v1": {
         "result": "failed",
-        "time_real_s": 8.337,
-        "message": "AssertionError: ответ занял бы 68.1 с (реально 8.11 с + виртуальные паузы 60.0 с)"
+        "time_real_s": 8.359,
+        "message": "AssertionError: ответ занял бы 68.1 с (реально 8.09 с + виртуальные паузы 60.0 с)"
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 2.302,
+        "message": ""
       }
     },
     {
       "id": "TC-20",
-      "title": "serve: докачка после восстановления сети",
+      "title": "serve: докачка после восстановления сети (гипотеза H2)",
       "kind": "негативный",
       "requirement": "R14",
-      "defect": "H2",
+      "defect": "D6",
       "v1": {
         "result": "failed",
-        "time_real_s": 8.445,
+        "time_real_s": 8.478,
         "message": "AssertionError: после восстановления сети файл всё ещё считается отсутствующим (код 404)"
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 2.376,
+        "message": ""
       }
     },
     {
@@ -347,12 +399,92 @@
       "defect": "D4",
       "v1": {
         "result": "failed",
-        "time_real_s": 0.226,
+        "time_real_s": 0.222,
         "message": "AssertionError: errors.txt остался от прошлого запуска"
       },
       "v2": {
-        "result": "not run"
+        "result": "passed",
+        "time_real_s": 0.228,
+        "message": ""
       }
     }
-  ]
+  ],
+  "defects": {
+    "D1": {
+      "title": "Оборванный файл неизвестного размера сохраняется как целый",
+      "severity": "высокая",
+      "tc": "TC-10",
+      "where": "app/v1/arkoffline.py:258",
+      "cause": "размер проверяется только если он известен заранее (size); Content-Length ответа не сверяется, а HTTPResponse.read(n) при обрыве молча возвращает b''. Файл отмечается в state.json как скачанный и следующим запуском не исправляется.",
+      "v1": "failed",
+      "v2": "passed"
+    },
+    "D2": {
+      "title": "Обрыв HTML/JS/CSS без повторной попытки",
+      "severity": "средняя",
+      "tc": "TC-11",
+      "where": "app/v1/arkoffline.py:231",
+      "cause": "res.read() (строка 244) при обрыве бросает http.client.IncompleteRead — это не OSError, его нет в списке перехватываемых ошибок, файл сразу уходит в errors (строка 369).",
+      "v1": "failed",
+      "v2": "passed"
+    },
+    "D3": {
+      "title": "serve без сети: запрос отсутствующего файла висит больше минуты",
+      "severity": "средняя",
+      "tc": "TC-19",
+      "where": "app/v1/arkoffline.py:592",
+      "cause": "serve вызывает тот же fetch, что и update: 4 попытки на каждый из 2 хостов с паузами 3+6+9+12 с (строки 200, 230, 234) = 60 с пауз плюс время на соединения.",
+      "v1": "failed",
+      "v2": "passed"
+    },
+    "D4": {
+      "title": "После успешного запуска остаётся старый errors.txt",
+      "severity": "низкая",
+      "tc": "TC-21",
+      "where": "app/v1/arkoffline.py:401",
+      "cause": "errors.txt пишется только при ошибках и никогда не удаляется.",
+      "v1": "failed",
+      "v2": "passed"
+    },
+    "D5": {
+      "title": "Первый запуск без сети: traceback и ложное «сайт изменился» (гипотеза H1 подтверждена)",
+      "severity": "средняя",
+      "tc": "TC-13",
+      "where": "app/v1/arkoffline.py:439",
+      "cause": "страницы не скачались, versions.js не найден, бросается IOError с текстом про изменение сайта; update() перехватывает только KeyboardInterrupt и Blocked (строки 395–398).",
+      "v1": "failed",
+      "v2": "passed"
+    },
+    "D6": {
+      "title": "serve после сбоя сети считает файл отсутствующим до перезапуска (гипотеза H2 подтверждена)",
+      "severity": "средняя",
+      "tc": "TC-20",
+      "where": "app/v1/arkoffline.py:598",
+      "cause": "любая ошибка сети добавляет путь в множество gone, и строка 590 больше не пытается его скачать.",
+      "v1": "failed",
+      "v2": "passed"
+    }
+  },
+  "observations": {
+    "O1": "lore_trailers.json и cast.json качаются при каждом запуске: задания создаются без версии (Job без tag), а fresh() считает такие файлы устаревшими (app/v1/arkoffline.py:325). Не считаем дефектом: так задумано для маленьких файлов без версии.",
+    "O2": "Если на один файл есть ссылка без версии (из HTML) и запись с версией (из пакета), метка в state.json переключается и файл качается дважды за каждый запуск. Найдено на раннем варианте учебного сайта; на реальном сайте не проверялось, в учебном контенте такая ссылка убрана."
+  },
+  "d3_timing_real_seconds": {
+    "v1": {
+      "runs": [
+        76.39,
+        76.31,
+        76.34
+      ],
+      "mean": 76.35
+    },
+    "v2": {
+      "runs": [
+        4.12,
+        4.12,
+        4.11
+      ],
+      "mean": 4.12
+    }
+  }
 }

@@ -8,7 +8,9 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tests"))
-from catalog import CASES, REQUIREMENTS  # noqa: E402
+import csv  # noqa: E402
+
+from catalog import CASES, DEFECTS, OBSERVATIONS, REQUIREMENTS  # noqa: E402
 
 REPORTS = os.path.join(ROOT, "reports")
 
@@ -50,6 +52,18 @@ def coverage(version):
             "percent": round(t["percent_covered"], 1)}
 
 
+def d3_timing():
+    path = os.path.join(REPORTS, "d3_timing.csv")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    out = {}
+    for r in rows:
+        out.setdefault(r["version"], []).append(float(r["real_seconds"]))
+    return {v: {"runs": xs, "mean": round(sum(xs) / len(xs), 2)} for v, xs in out.items()}
+
+
 def main():
     res = {v: junit_results(v) for v in ("v1", "v2")}
     cases = []
@@ -67,6 +81,7 @@ def main():
                      "failed": rs.count("failed") + rs.count("error"),
                      "pass_rate_percent": round(100.0 * rs.count("passed") / len(rs), 1) if rs else 0,
                      "code_coverage": coverage(v)}
+    cases_by_id = {c["id"]: c for c in cases}
     covered_reqs = sorted({c["requirement"] for c in cases}, key=lambda r: int(r[1:]))
     summary = {
         "note": "Результаты из reports/<версия>/junit.xml и coverage.json. time_real_s — реальное время теста.",
@@ -75,6 +90,10 @@ def main():
                                  "percent": round(100.0 * len(covered_reqs) / len(REQUIREMENTS), 1)},
         "totals": totals,
         "cases": cases,
+        "defects": {k: dict(v, v1=cases_by_id[v["tc"]]["v1"]["result"], v2=cases_by_id[v["tc"]]["v2"]["result"])
+                    for k, v in DEFECTS.items()},
+        "observations": OBSERVATIONS,
+        "d3_timing_real_seconds": d3_timing(),
     }
     out = os.path.join(REPORTS, "summary.json")
     with open(out, "w", encoding="utf-8") as f:
