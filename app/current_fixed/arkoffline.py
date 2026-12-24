@@ -435,6 +435,9 @@ class Fetcher:
             with open(tmp, "wb") as f:
                 f.write(data)
         else:
+            # D1: если размер заранее неизвестен, сверяемся с Content-Length ответа
+            if size is None and (res.headers.get("Content-Length") or "").isdigit():
+                size = int(res.headers["Content-Length"])
             got = 0
             with open(tmp, "wb") as f:
                 while True:
