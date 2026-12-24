@@ -348,6 +348,10 @@ class Blocked(Exception):
     pass
 
 
+class Offline(Exception):
+    """D5: сайт недоступен, а локальной копии ещё нет."""
+
+
 class Fetcher:
     """Вежливое скачивание: не больше `rate` запросов в секунду на всё, паузы при 429."""
 
@@ -587,12 +591,16 @@ class Mirror:
 
     def update(self):
         t0 = time.time()
+        failed = False
         try:
             self._update()
         except KeyboardInterrupt:
             log("\nОстановлено. Уже скачанное сохранено, следующий запуск продолжит с этого места.")
         except Blocked as e:
             log("\nСТОП: %s. Подождите час и запустите снова — скачивание продолжится." % e)
+        except Offline as e:  # D5: понятное сообщение вместо traceback
+            log("\nСТОП: %s. Проверьте подключение к интернету и запустите update снова." % e)
+            failed = True
         finally:
             self.state.save()
             err_path = os.path.join(self.state.dir, "errors.txt")
@@ -606,6 +614,8 @@ class Mirror:
         log("Готово за %s. Ошибок: %d, отсутствует на сайте: %d%s" % (
             "%d мин %d с" % divmod(int(time.time() - t0), 60), len(self.errors), len(self.missing),
             " (список в _state/errors.txt; просто запустите update ещё раз)" if self.errors else ""))
+        if failed:
+            sys.exit(1)
 
     def _update(self):
         langs = self.langs
@@ -615,6 +625,9 @@ class Mirror:
         # 1. оболочка сайта: страницы и таблица версий (каждый раз заново, они маленькие)
         shells = ["/index.html", "/story.html", "/comic.html", "/manifest.webmanifest"]
         self.run([Job(p) for p in shells], "страницы", force_fetch=True)
+        if not os.path.exists(self.disk("/index.html")):  # D5: первый запуск без сети
+            raise Offline("нет связи с сайтом %s, главная страница не скачалась (%s)" % (
+                self.fetcher.site, self.errors[0].split("  ", 1)[-1] if self.errors else "причина неизвестна"))
         refs = set()
         for p in shells[:3]:
             for m in re.finditer(r'(?:src|href)\s*=\s*"(?:\./|/)(?!/)([^"#]+)"', self.read_text(p)):
