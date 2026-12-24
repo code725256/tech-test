@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Настройки читалки</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #111; color: #ececea; font: 14px/1.45 "Inter", "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 18px 16px 60px; }
+  a { color: #ffd020; }
+  h1 { font-size: 20px; margin: 4px 0 18px; font-weight: 600; }
+  section { border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 14px 16px; margin: 0 0 14px; background: #181818; }
+  h2 { font-size: 15px; margin: 0 0 10px; font-weight: 600; }
+  p, .muted { color: #a3a39d; margin: 6px 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  input[type=text] { flex: 1 1 320px; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 6px;
+    background: #0c0c0c; color: #ececea; font: 13px ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  button { height: 32px; padding: 0 14px; border: 1px solid rgba(255,255,255,.22); border-radius: 6px; background: none; color: #ececea; font: inherit; cursor: pointer; }
+  button.main { background: #ffd020; border-color: #ffd020; color: #111; }
+  button:disabled { opacity: .4; cursor: default; }
+  label.check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; margin: 6px 0; }
+  label.check input { margin-top: 3px; width: 16px; height: 16px; accent-color: #ffd020; }
+  label.check small { display: block; color: #8d8d88; }
+  code, .mono { font: 12px ui-monospace, "Cascadia Mono", Consolas, monospace; color: #c9c9c4; word-break: break-all; }
+  .msg { margin: 8px 0 0; padding: 8px 10px; border-radius: 6px; background: #222; display: none; }
+  .msg.show { display: block; }
+  .ok { color: #8fd18f; } .bad { color: #ff8a6a; } .warn { color: #ffb35c; }
+  .bar { height: 10px; border-radius: 5px; background: #2a2a2a; overflow: hidden; margin: 8px 0 4px; }
+  .bar i { display: block; height: 100%; width: 0; background: #ffd020; transition: width .3s; }
+  details { margin: 6px 0; } summary { cursor: pointer; }
+  details ul { max-height: 260px; overflow: auto; margin: 6px 0; padding-left: 20px; }
+  table { border-collapse: collapse; } td { padding: 2px 12px 2px 0; vertical-align: top; }
+  td:first-child { color: #8d8d88; white-space: nowrap; }
+  #over { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; font-size: 16px; }
+  #over.show { display: flex; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/" id="back">← к читалке</a></p>
+  <h1>Настройки читалки</h1>
+  <div class="msg" id="topmsg"></div>
+
+  <section>
+    <h2>Данные</h2>
+    <table>
+      <tr><td>Сейчас</td><td class="mono" id="d-now">…</td></tr>
+      <tr><td>Корень</td><td class="mono" id="d-root"></td></tr>
+      <tr><td>Изменяемое</td><td class="mono" id="d-user"></td></tr>
+    </table>
+    <p>Путь к папке данных или к файлу <code>ARKNIGHTS_DATA.vhdx</code>. VHDX подключается только для чтения.</p>
+    <div class="row">
+      <input type="text" id="path" spellcheck="false" placeholder="C:\…\ARKNIGHTS_DATA.vhdx или папка">
+      <button id="probe">Проверить путь</button>
+      <button id="apply" class="main">Применить</button>
+    </div>
+    <div class="msg" id="pathmsg"></div>
+    <p class="muted">После «Применить» сервер перезапустится сам, страница переподключится.</p>
+  </section>
+
+  <section>
+    <h2>Интернет</h2>
+    <label class="check"><input type="checkbox" id="fill">
+      <span>Докачивать недостающие файлы из интернета
+        <small>Если файла нет в копии, сервер скачает его с сайта (не чаще 4 запросов в секунду) и положит в <span class="mono" id="extra"></span>. Данные при этом не меняются.</small></span></label>
+    <div class="msg" id="fillmsg"></div>
+  </section>
+
+  <section>
+    <h2>Проверка целостности данных</h2>
+    <p id="man">…</p>
+    <div class="row">
+      <button id="quick">Быстрая проверка</button>
+      <button id="full" class="main">Проверить (SHA-256)</button>
+      <button id="cancel" disabled>Остановить</button>
+    </div>
+    <p class="muted">Быстрая — только наличие и размеры файлов, секунды. Полная — SHA-256 каждого файла по <code>manifest.sha256</code>, для 37 ГБ это минуты.</p>
+    <div id="job" style="display:none">
+      <div class="bar"><i id="jobbar"></i></div>
+      <div class="muted" id="jobtxt"></div>
+    </div>
+    <div id="res"></div>
+    <label class="check"><input type="checkbox" id="qc">
+      <span>Быстрая проверка при каждом запуске
+        <small>Наличие и размеры файлов; результат — в чёрном окне сервера.</small></span></label>
+  </section>
+
+  <section id="vhdxsec">
+    <h2>Хэш VHDX-файла целиком</h2>
+    <table>
+      <tr><td>Эталон</td><td class="mono" id="v-ref">—</td></tr>
+      <tr><td>Последний</td><td class="mono" id="v-last">—</td></tr>
+    </table>
+    <div class="row">
+      <button id="vhash">Посчитать хэш VHDX</button>
+      <button id="vsave" style="display:none">Сохранить как эталон</button>
+    </div>
+    <div class="msg" id="vmsg"></div>
+    <p class="muted">Эталон записывается при упаковке (<code>tools\make_vhdx.bat</code>). VHDX подключается только для чтения, поэтому файл не меняется и хэш должен совпадать.</p>
+  </section>
+</main>
+<div id="over"><div id="overtxt">Перезапуск сервера…</div></div>
+
+<script>
+(function () {
+  var API = "/__settings/api";
+  var S = null, boot = null, restarting = false, timer = 0, editing = false;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function fmtBytes(n) {
+    if (n == null) return "";
+    var u = ["Б", "КБ", "МБ", "ГБ", "ТБ"], i = 0;
+    while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+    return (i ? n.toFixed(1) : n) + " " + u[i];
+  }
+  function fmtTime(s) {
+    if (s == null || !isFinite(s)) return "—";
+    s = Math.round(s);
+    var m = Math.floor(s / 60), h = Math.floor(m / 60);
+    return h ? h + " ч " + (m % 60) + " мин" : m ? m + " мин " + (s % 60) + " с" : s + " с";
+  }
+  function fmtDate(t) { return t ? new Date(t * 1000).toLocaleString() : ""; }
+  function msg(el, text, cls) {
+    el = $(el);
+    el.className = "msg" + (text ? " show" : "") + (cls ? " " + cls : "");
+    el.textContent = text || "";
+  }
+  function call(body) {
+    return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || j.ok === false) throw new Error(j.error || j.message || ("HTTP " + r.status)); return j; }); });
+  }
+  function load() {
+    return fetch(API, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
+
+  function render(st) {
+    S = st;
+    if (boot === null) boot = st.boot;
+    var d = st.data, c = st.config;
+    $("d-now").textContent = d.vhdx ? "VHDX (только чтение): " + d.vhdx : "папка: " + (d.root || "—");
+    $("d-root").textContent = d.root || "—";
+    $("d-user").textContent = st.user_data + "  (настройки: " + c.config_file + ")";
+    $("extra").textContent = st.extra;
+    if (!editing) $("path").value = c.data_dir || d.raw || "";
+    $("fill").checked = c.fill;
+    msg("fillmsg", st.fill_blocked ? "Сервер запущен с --no-fill: докачка выключена до перезапуска без этого ключа." : "", "warn");
+    $("qc").checked = c.quick_check;
+    var top = st.error ? st.error : st.notice;
+    msg("topmsg", top || "", st.error ? "bad" : "ok");
+
+    $("man").innerHTML = "";
+    $("man").textContent = d.manifest ? "manifest.sha256 есть в корне данных." : "В данных нет manifest.sha256: проверка недоступна (он создаётся при упаковке в VHDX).";
+    var j = st.job, running = j && j.state === "running";
+    $("quick").disabled = $("full").disabled = !d.manifest || running;
+    $("cancel").disabled = !running;
+    $("vhash").disabled = !d.vhdx || running;
+    $("vhdxsec").style.display = d.vhdx ? "" : "none";
+
+    // ход проверки
+    if (j) {
+      $("job").style.display = "";
+      var frac = j.bytes_total ? j.bytes_done / j.bytes_total : j.files_total ? j.files_done / j.files_total : 0;
+      $("jobbar").style.width = Math.min(100, frac * 100).toFixed(1) + "%";
+      var name = { quick: "Быстрая проверка", full: "Полная проверка (SHA-256)", vhdx: "Хэш VHDX" }[j.mode];
+      var t = name + ": ";
+      if (running) {
+        t += j.files_done + " из " + j.files_total + " файлов";
+        if (j.bytes_total) t += ", " + fmtBytes(j.bytes_done) + " из " + fmtBytes(j.bytes_total) + ", " + fmtBytes(j.speed) + "/с, осталось ≈ " + fmtTime(j.eta);
+      } else if (j.state === "done") t += "готово за " + fmtTime(j.finished - j.started);
+      else if (j.state === "cancelled") t += "остановлена";
+      else t += "ошибка: " + j.error;
+      $("jobtxt").textContent = t;
+    } else $("job").style.display = "none";
+    renderResult(j);
+    renderVhdx(st);
+  }
+
+  function list(title, arr) {
+    if (!arr || !arr.length) return "";
+    var items = arr.slice(0, 500).map(function (x) { return "<li class='mono'>" + x.replace(/[&<]/g, function (ch) { return ch === "&" ? "&amp;" : "&lt;"; }) + "</li>"; }).join("");
+    return "<details open><summary>" + title + ": " + arr.length + "</summary><ul>" + items + "</ul>" + (arr.length > 500 ? "<p class='muted'>…и ещё " + (arr.length - 500) + "</p>" : "") + "</details>";
+  }
+  function renderResult(j) {
+    var el = $("res");
+    if (!j || j.state !== "done" || j.mode === "vhdx") { if (!j || j.mode !== "vhdx") el.innerHTML = ""; return; }
+    var r = j.result, kind = r.full ? "Полная проверка" : "Быстрая проверка";
+    if (r.ok) { el.innerHTML = "<p class='ok'>" + kind + ": всё совпало (" + r.files + " файлов).</p>"; return; }
+    el.innerHTML = "<p class='bad'>" + kind + ": есть расхождения.</p>" +
+      (r.manifest_ok ? "" : "<p class='bad'>Сам manifest.sha256 не сходится со своим общим хэшем — он изменён или повреждён.</p>") +
+      list("Изменённые", r.changed) + list("Отсутствующие", r.missing) + list("Лишние", r.extra);
+  }
+  function renderVhdx(st) {
+    var ref = st.vhdx_ref, last = st.vhdx_last;
+    $("v-ref").textContent = st.vhdx_ref_here ? ref.sha256 + "  (" + fmtDate(ref.at) + ")" : "нет";
+    $("v-last").textContent = st.vhdx_last_here ? last.sha256 + "  (" + fmtDate(last.at) + ")" : "—";
+    $("vsave").style.display = st.vhdx_last_here && !st.vhdx_ref_here ? "" : "none";
+    var j = st.job;
+    if (j && j.mode === "vhdx" && j.state === "done") {
+      var r = j.result;
+      if (r.ok === true) msg("vmsg", "Хэш совпал с эталоном: VHDX-файл не изменился.", "ok");
+      else if (r.ok === false) msg("vmsg", "Хэш НЕ совпал с эталоном: VHDX-файл изменился.", "bad");
+      else msg("vmsg", "Эталона нет. Если данные проверены, сохраните этот хэш как эталон.", "warn");
+    }
+  }
+
+  function tick() {
+    clearTimeout(timer);
+    load().then(function (st) {
+      if (restarting) {
+        if (st.boot !== boot) { location.reload(); return; }
+      }
+      render(st);
+      timer = setTimeout(tick, st.job && st.job.state === "running" ? 700 : 4000);
+    }).catch(function () {
+      timer = setTimeout(tick, 1000); // сервер перезапускается — ждём
+    });
+  }
+
+  $("path").addEventListener("input", function () { editing = true; });
+  $("probe").onclick = function () {
+    msg("pathmsg", "Проверяю…");
+    call({ op: "probe", path: $("path").value }).then(function (r) {
+      msg("pathmsg", r.message, r.ok ? "ok" : "bad");
+    }).catch(function (e) { msg("pathmsg", e.message, "bad"); });
+  };
+  $("apply").onclick = function () {
+    call({ op: "set_path", path: $("path").value }).then(function () {
+      restarting = true;
+      editing = false;
+      $("overtxt").textContent = "Перезапуск сервера с новыми данными… (если это VHDX, Windows может спросить права администратора)";
+      $("over").className = "show";
+      clearTimeout(timer);
+      timer = setTimeout(tick, 1500);
+    }).catch(function (e) { msg("pathmsg", e.message, "bad"); });
+  };
+  $("fill").onchange = function () { call({ op: "set", fill: this.checked }).then(render).catch(function (e) { msg("fillmsg", e.message, "bad"); }); };
+  $("qc").onchange = function () { call({ op: "set", quick_check: this.checked }).then(render); };
+  function start(mode) { return function () { call({ op: "check", mode: mode }).then(function (st) { render(st); tick(); }).catch(function (e) { msg(mode === "vhdx" ? "vmsg" : "topmsg", e.message, "bad"); }); }; }
+  $("quick").onclick = start("quick");
+  $("full").onclick = start("full");
+  $("vhash").onclick = function () { msg("vmsg", ""); start("vhdx")(); };
+  $("cancel").onclick = function () { call({ op: "cancel" }).then(render); };
+  $("vsave").onclick = function () { call({ op: "save_ref" }).then(function (st) { msg("vmsg", "Эталон сохранён.", "ok"); render(st); }); };
+  $("back").onclick = function (e) { if (history.length > 1 && document.referrer.indexOf(location.host) > -1) { e.preventDefault(); history.back(); } };
+  tick();
+})();
+</script>
+</body>
+</html>
