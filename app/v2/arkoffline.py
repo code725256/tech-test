@@ -619,7 +619,7 @@ def make_handler(root, fetcher, fill):
                     else:
                         log("  + докачано: %s" % path)
                 except Exception:  # noqa: BLE001 — нет интернета, просто 404
-                    gone.add(path)
+                    pass  # D6: сбой сети — не запоминаем файл как отсутствующий, позже попробуем снова
             if not os.path.exists(disk):
                 return self.plain(404, "not in offline copy", "text/plain", body)
             self.send_file(disk, path, body)
