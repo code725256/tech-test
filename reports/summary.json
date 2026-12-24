@@ -24,7 +24,7 @@
   },
   "totals": {
     "v1": {
-      "run_at": "2026-12-25T00:14:25.533521+05:00",
+      "run_at": "2026-12-25T02:08:50.820054+05:00",
       "total": 21,
       "passed": 15,
       "failed": 6,
@@ -37,7 +37,7 @@
       }
     },
     "v2": {
-      "run_at": "2026-12-25T00:15:15.791826+05:00",
+      "run_at": "2026-12-25T02:09:39.704438+05:00",
       "total": 21,
       "passed": 21,
       "failed": 0,
@@ -59,12 +59,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.499,
+        "time_real_s": 0.364,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.476,
+        "time_real_s": 0.379,
         "message": ""
       }
     },
@@ -76,12 +76,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.258,
+        "time_real_s": 0.247,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.257,
+        "time_real_s": 0.181,
         "message": ""
       }
     },
@@ -93,12 +93,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.335,
+        "time_real_s": 0.278,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.321,
+        "time_real_s": 0.261,
         "message": ""
       }
     },
@@ -110,12 +110,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.291,
+        "time_real_s": 0.292,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.246,
+        "time_real_s": 0.279,
         "message": ""
       }
     },
@@ -127,12 +127,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.182,
+        "time_real_s": 0.215,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.245,
+        "time_real_s": 0.216,
         "message": ""
       }
     },
@@ -144,12 +144,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.185,
+        "time_real_s": 0.167,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.195,
+        "time_real_s": 0.215,
         "message": ""
       }
     },
@@ -161,12 +161,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.241,
+        "time_real_s": 0.213,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.243,
+        "time_real_s": 0.215,
         "message": ""
       }
     },
@@ -178,12 +178,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.23,
+        "time_real_s": 0.181,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.286,
+        "time_real_s": 0.248,
         "message": ""
       }
     },
@@ -195,12 +195,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 1.247,
+        "time_real_s": 1.211,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 1.263,
+        "time_real_s": 1.166,
         "message": ""
       }
     },
@@ -212,12 +212,12 @@
       "defect": "D1",
       "v1": {
         "result": "failed",
-        "time_real_s": 0.173,
-        "message": "AssertionError: сохранён оборванный файл: 261 байт из 522"
+        "time_real_s": 0.237,
+        "message": "сохранён оборванный файл: 261 байт из 522"
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.257,
+        "time_real_s": 0.213,
         "message": ""
       }
     },
@@ -229,12 +229,12 @@
       "defect": "D2",
       "v1": {
         "result": "failed",
-        "time_real_s": 0.168,
-        "message": "AssertionError: Папка: C:\\Users\\Kazakhstan Code\\AppData\\Local\\Temp\\pytest-of-Kazakhstan Code\\pytest-45\\test_TC11_D2_cut_text_file0\\копия сайта"
+        "time_real_s": 0.216,
+        "message": "вывод программы: Готово за 0 мин 0 с. Ошибок: 1, отсутствует на сайте: 0 (список в _state/errors.txt; просто запустите update ещё раз)"
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.247,
+        "time_real_s": 0.229,
         "message": ""
       }
     },
@@ -251,7 +251,7 @@
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.198,
+        "time_real_s": 0.215,
         "message": ""
       }
     },
@@ -263,12 +263,12 @@
       "defect": "D5",
       "v1": {
         "result": "failed",
-        "time_real_s": 8.252,
-        "message": "AssertionError: программа завершилась исключением OSError('не нашёл js/versions.js на странице — сайт изменился, скрипт нужно обновить') — в консоли был бы traceback"
+        "time_real_s": 8.24,
+        "message": "программа завершилась исключением OSError('не нашёл js/versions.js на странице — сайт изменился, скрипт нужно обновить') — в консоли был бы traceback"
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 8.254,
+        "time_real_s": 8.234,
         "message": ""
       }
     },
@@ -280,12 +280,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 16.468,
+        "time_real_s": 16.439,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 16.473,
+        "time_real_s": 16.388,
         "message": ""
       }
     },
@@ -297,12 +297,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.551,
+        "time_real_s": 0.448,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.595,
+        "time_real_s": 0.401,
         "message": ""
       }
     },
@@ -314,12 +314,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.26,
+        "time_real_s": 0.291,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.305,
+        "time_real_s": 0.275,
         "message": ""
       }
     },
@@ -331,12 +331,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.305,
+        "time_real_s": 0.273,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.32,
+        "time_real_s": 0.214,
         "message": ""
       }
     },
@@ -348,12 +348,12 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.245,
+        "time_real_s": 0.291,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.305,
+        "time_real_s": 0.275,
         "message": ""
       }
     },
@@ -365,12 +365,12 @@
       "defect": "D3",
       "v1": {
         "result": "failed",
-        "time_real_s": 8.359,
-        "message": "AssertionError: ответ занял бы 68.1 с (реально 8.09 с + виртуальные паузы 60.0 с)"
+        "time_real_s": 8.315,
+        "message": "ответ занял бы 68.1 с (реально 8.09 с + виртуальные паузы 60.0 с)"
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 2.302,
+        "time_real_s": 2.265,
         "message": ""
       }
     },
@@ -382,12 +382,12 @@
       "defect": "D6",
       "v1": {
         "result": "failed",
-        "time_real_s": 8.478,
-        "message": "AssertionError: после восстановления сети файл всё ещё считается отсутствующим (код 404)"
+        "time_real_s": 8.486,
+        "message": "после восстановления сети файл всё ещё считается отсутствующим (код 404)"
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 2.376,
+        "time_real_s": 2.409,
         "message": ""
       }
     },
@@ -399,12 +399,12 @@
       "defect": "D4",
       "v1": {
         "result": "failed",
-        "time_real_s": 0.222,
-        "message": "AssertionError: errors.txt остался от прошлого запуска"
+        "time_real_s": 0.199,
+        "message": "errors.txt остался от прошлого запуска"
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.228,
+        "time_real_s": 0.215,
         "message": ""
       }
     }

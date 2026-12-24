@@ -68,7 +68,7 @@ INDEX_HTML = """<!DOCTYPE html>
 <link rel="stylesheet" href="/css/site.css?v=3">
 <link rel="manifest" href="/manifest.webmanifest">
 <script src="/js/versions.js?v={ver}"></script>
-<script src="/js/app.js?v=2"></script>
+<script defer src="/js/app.js?v=2"></script>
 </head><body>
 <header><img src="/img/logo.png" alt="логотип" width="64" height="64"><h1>Библиотека маяка</h1></header>
 <p class="note">Учебный сайт для проекта «Тестирование обработки ошибок».</p>
@@ -81,7 +81,7 @@ STORY_HTML = """<!DOCTYPE html>
 <title>Чтение — Библиотека маяка</title>
 <link rel="stylesheet" href="/css/site.css?v=3">
 <script src="/js/versions.js?v={ver}"></script>
-<script src="/js/reader.js?v=1"></script>
+<script defer src="/js/reader.js?v=1"></script>
 </head><body>
 <p><a href="/index.html">← к списку</a></p>
 <img id="cover" alt="обложка" width="240" height="120">

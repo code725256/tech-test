@@ -23,6 +23,7 @@ count — сколько раз сработать (None — постоянно)
   /__ctl/clear            снять все сбои
   /__ctl/revision?n=2     переключить контент на ревизию 2
   /__ctl/log              журнал запросов (json)
+  /__ctl/shutdown         остановить сайт
 """
 import argparse
 import json
@@ -59,6 +60,7 @@ class TrainingSite:
         self.log = []          # (порт, путь, код или сбой)
         self.servers = []
         self.stopping = threading.Event()
+        self.exit_requested = threading.Event()  # /__ctl/shutdown из командной строки
         self.set_revision(revision)
 
     # -------------------------------------------------------- управление --
@@ -160,6 +162,8 @@ def make_handler(site, port):
                 site.add_fault(q.get("path", "*"), q["mode"], int(q["count"]) if q.get("count") else None)
             elif cmd == "clear":
                 site.clear_faults()
+            elif cmd == "shutdown":
+                site.exit_requested.set()
             elif cmd == "revision":
                 site.set_revision(int(q.get("n", "1")))
             elif cmd == "log":
@@ -231,10 +235,11 @@ def main():
         site.site_url, site.assets_url, site.revision, len(site.files)), flush=True)
     print("Остановить: Ctrl+C", flush=True)
     try:
-        while True:
-            time.sleep(0.5)
+        while not site.exit_requested.wait(0.5):
+            pass
     except KeyboardInterrupt:
-        site.stop()
+        pass
+    site.stop()
 
 
 if __name__ == "__main__":

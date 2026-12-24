@@ -131,11 +131,13 @@ def test_TC07_permanent_500(app, site, mirror):
 
 
 def test_TC08_rate_limit_429(app, site, mirror):
-    """R8: ответ 429 — пауза (виртуальное время, не меньше 60 с по коду Fetcher.BACKOFF), затем успех."""
+    """R8: ответ 429 — пауза не меньше 60 с (по коду Fetcher.BACKOFF), затем успех.
+    Часы программы = реальное время + виртуальное, поэтому пауза = виртуальная часть + реальное время запуска."""
     site.add_fault("/stories/en/ch01.json", "429", count=1)
     res = harness.update(app, mirror, site)
     assert res.error is None, res
-    assert app.clock.slept >= 60, "виртуальная пауза %.1f с" % app.clock.slept
+    waited = app.clock.slept + res.elapsed
+    assert waited >= 60, "пауза %.2f с (виртуальная %.2f + реальная %.2f)" % (waited, app.clock.slept, res.elapsed)
     assert "Ошибок: 0" in res.output, res.output
     assert_all_files_intact(app, site, mirror)
 

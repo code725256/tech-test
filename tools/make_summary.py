@@ -15,6 +15,20 @@ from catalog import CASES, DEFECTS, OBSERVATIONS, REQUIREMENTS  # noqa: E402
 REPORTS = os.path.join(ROOT, "reports")
 
 
+def clean_message(msg):
+    """Первая содержательная строка сообщения теста без личных путей.
+    Если сообщение — это весь вывод программы, берётся итоговая строка «Готово за … Ошибок: …»."""
+    lines = [ln.strip() for ln in msg.splitlines() if ln.strip()]
+    if not lines:
+        return ""
+    first = lines[0].replace("AssertionError: ", "")
+    if first.startswith("Папка:"):
+        done = [ln[ln.index("Готово за"):] for ln in lines if "Готово за" in ln and "assert" not in ln]
+        first = "вывод программы: " + (done[0] if done else "без итоговой строки")
+    first = re.sub(r"[A-Za-z]:[\\/][^\s'\"]*", "<путь>", first)
+    return first[:300]
+
+
 def junit_results(version):
     path = os.path.join(REPORTS, version, "junit.xml")
     if not os.path.exists(path):
@@ -27,7 +41,8 @@ def junit_results(version):
             continue
         tid = "TC-%s" % m.group(1)
         if tc.find("failure") is not None:
-            res, msg = "failed", tc.find("failure").get("message", "")
+            f = tc.find("failure")  # в атрибуте message длинный вывод обрезан, полный — в тексте элемента
+            res, msg = "failed", f.get("message", "") + "\n" + (f.text or "")
         elif tc.find("error") is not None:
             res, msg = "error", tc.find("error").get("message", "")
         elif tc.find("skipped") is not None:
@@ -35,7 +50,7 @@ def junit_results(version):
         else:
             res, msg = "passed", ""
         out[tid] = {"result": res, "time_real_s": round(float(tc.get("time", 0)), 3),
-                    "message": msg.splitlines()[0][:300] if msg else ""}
+                    "message": clean_message(msg) if msg else ""}
     suite = tree.getroot()
     if suite.tag == "testsuites":
         suite = suite[0]

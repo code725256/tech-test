@@ -5,6 +5,7 @@
   python training_site/ctl.py clear
   python training_site/ctl.py revision n=2
   python training_site/ctl.py log
+  python training_site/ctl.py shutdown
 Порт основного сайта: переменная TRAINING_SITE_PORT (по умолчанию 8100).
 """
 import os
