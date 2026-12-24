@@ -255,6 +255,9 @@ class Fetcher:
                         break
                     f.write(chunk)
                     got += len(chunk)
+            # D1: если размер заранее неизвестен, сверяемся с Content-Length ответа
+            if size is None and (res.headers.get("Content-Length") or "").isdigit():
+                size = int(res.headers["Content-Length"])
             if size is not None and got != size:
                 os.remove(tmp)
                 raise IOError("размер %d вместо %d" % (got, size))
