@@ -23,10 +23,18 @@ APP_TIMEOUT = float(os.environ.get("ARK_TEST_TIMEOUT", "1.0"))
 
 
 def load_app(version):
-    path = os.path.join(ROOT, "app", version, "arkoffline.py")
+    folder = os.path.join(ROOT, "app", version)
+    path = os.path.join(folder, "arkoffline.py")
     spec = importlib.util.spec_from_file_location("arkoffline_%s" % version, path)
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    # новая версия импортирует arkdata.py из своей папки: берём именно её копию
+    sys.modules.pop("arkdata", None)
+    sys.path.insert(0, folder)
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path.remove(folder)
+        sys.modules.pop("arkdata", None)
     return mod
 
 

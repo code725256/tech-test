@@ -15,7 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARE = os.path.join(ROOT, "share")
 ZIP = os.path.join(SHARE, "code", "arkoffline-error-testing.zip")
 
-EXCLUDE_DIRS = {".venv", ".git", "__pycache__", ".pytest_cache", "demo_run", "share", "_archive_check"}
+EXCLUDE_DIRS = {".venv", ".git", "__pycache__", ".pytest_cache", "demo_run", "share", "_archive_check",
+                "site_sample", "user_data", "site_runs"}
 EXCLUDE_PATHS = {"app/original"}
 # отчёты прогонов с абсолютными путями временных папок — в архив не кладём
 EXCLUDE_FILES = re.compile(r"^reports/v[12]/(report\.html|junit\.xml|coverage/.*|\.coverage.*)$")

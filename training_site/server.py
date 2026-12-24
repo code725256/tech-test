@@ -26,7 +26,9 @@ count — сколько раз сработать (None — постоянно)
   /__ctl/shutdown         остановить сайт
 """
 import argparse
+import fnmatch
 import json
+import mimetypes
 import os
 import socket
 import sys
@@ -70,6 +72,10 @@ class TrainingSite:
             self.revision = n
             self.files = build_site(n)
 
+    def get_file(self, path):
+        with self.lock:
+            return self.files.get(path)
+
     def add_fault(self, path, mode, count=None):
         with self.lock:
             self.faults[path] = Fault(mode, count)
@@ -79,9 +85,11 @@ class TrainingSite:
             self.faults.clear()
 
     def take_fault(self, path):
-        """Сбой для пути (точное совпадение важнее "*"), с уменьшением счётчика."""
+        """Сбой для пути (точное совпадение важнее шаблона вроде "*.mp3", шаблон важнее "*"),
+        с уменьшением счётчика."""
         with self.lock:
-            for key in (path, "*"):
+            pats = [k for k in self.faults if k not in (path, "*") and "*" in k and fnmatch.fnmatchcase(path, k)]
+            for key in [path] + pats + ["*"]:
                 f = self.faults.get(key)
                 if f is None:
                     continue
@@ -191,13 +199,12 @@ def make_handler(site, port):
                 site.stopping.wait(site.hang_seconds)
                 self.close_connection = True
                 return
-            with site.lock:
-                body = site.files.get(path)
+            body = site.get_file(path)
             if body is None:
                 site.record(port, path, "404")
                 return self.send_body(404, b"not found")
             ext = os.path.splitext(path)[1]
-            ctype = CTYPES.get(ext, "application/octet-stream")
+            ctype = CTYPES.get(ext) or mimetypes.guess_type(path)[0] or "application/octet-stream"
             if mode == "cut":
                 self.send_response(200)
                 self.send_header("Content-Type", ctype)

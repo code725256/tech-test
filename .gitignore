@@ -8,3 +8,6 @@ reports/*/.coverage
 reports/*/.coverage.*
 ~$*
 _archive_check/
+site_sample/
+app/*/user_data/
+site_runs/
