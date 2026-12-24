@@ -165,6 +165,16 @@ def main():
         t = count(rr, list(CS.CASES))
         t["external_requests"] = sum(len(r["external"]) for r in site[v].values())
         site_totals[v] = t
+    # В архиве reports/site нет (логи содержат тексты игры): браузерные результаты берём из прежней сводки
+    site_note = ""
+    prev_path = os.path.join(REPORTS, "summary.json")
+    if not any(site.values()) and os.path.exists(prev_path):
+        with open(prev_path, encoding="utf-8") as f:
+            prev = json.load(f)
+        if prev.get("site_cases") and any((prev.get("site_totals") or {}).values()):
+            site_cases, site_totals = prev["site_cases"], prev["site_totals"]
+            site_note = prev.get("site_note") or ("TC-22…TC-37 здесь не запускались (нужна локальная офлайн-копия): "
+                                                  "результаты браузерных тестов перенесены из прежней сводки.")
     # дефекты: есть ли в каждой версии (по тестам-свидетельствам)
     old_by = {c["id"]: c for c in cases}
     site_by = {c["id"]: c for c in site_cases}
@@ -191,6 +201,8 @@ def main():
         m = note_number(site[v].get("TC-35"), r"повторный запрос: (\d+), (\d+) из (\d+) байт")
         if m:
             d1_site[v] = {"code": int(m.group(1)), "bytes": int(m.group(2)), "of": int(m.group(3))}
+    if site_note:
+        d3_site, d1_site = prev.get("d3_site_real_seconds", {}), prev.get("d1_site_refill", {})
     sample = None
     sp = os.path.join(ROOT, "site_sample", "_state", "sample.json")
     if os.path.exists(sp):
@@ -209,6 +221,7 @@ def main():
                                  "percent": round(100.0 * len(covered_reqs) / len(REQUIREMENTS), 1)},
         "totals": totals,
         "cases": cases,
+        "site_note": site_note or None,
         "site_totals": site_totals,
         "site_cases": site_cases,
         "defects": defects,
@@ -235,6 +248,8 @@ def main():
         if t:
             print("%s: TC-22…TC-37 пройдено %d из %d, упало %d, запросов наружу %d" % (
                 v, t["passed"], t["total"], t["failed"], t["external_requests"]))
+    if site_note:
+        print(site_note)
     print("D3 в браузере (реальное время):", d3_site, "· D1 при докачке:", d1_site)
     print("Записано:", out)
 

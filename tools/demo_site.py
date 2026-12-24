@@ -57,15 +57,29 @@ def show(page, url, text, wait=2.5, color="#1d232b"):
     pause(wait)
 
 
+# Без интернета: всё, что не 127.0.0.1, уходит в закрытый порт 9 (и у Edge, и у программы).
+DEAD_PROXY = "http://127.0.0.1:9"
+LOCAL = "127.0.0.1;localhost"
+
+
+def offline_env():
+    for k in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
+        os.environ[k] = DEAD_PROXY
+    os.environ["NO_PROXY"] = os.environ["no_proxy"] = LOCAL.replace(";", ",")
+
+
 def main():
     from playwright.sync_api import sync_playwright
+    offline_env()
+    say("Интернет для показа отключён: внешние адреса идут в закрытый порт 127.0.0.1:9")
     if os.path.exists(WORK):
         shutil.rmtree(WORK, ignore_errors=True)
     os.makedirs(WORK)
     readers, sources = [], []
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(channel="msedge", headless=False, args=["--window-size=1300,860"])
+            browser = p.chromium.launch(channel="msedge", headless=False, args=["--window-size=1300,860", "--proxy-server=" + DEAD_PROXY,
+                                                                                     "--proxy-bypass-list=" + LOCAL])
             ctx = browser.new_context(viewport={"width": 1280, "height": 760}, locale="ru-RU")
             ctx.add_init_script(H.READER_PREFS)
             outside = []

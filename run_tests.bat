@@ -11,14 +11,13 @@ if not exist "%PY%" (
 )
 
 set "RC=0"
-rem Можно запустить одну версию: run_tests.bat v1
+rem Можно запустить одну версию: run_tests.bat current
 set "VERSIONS=%~1"
-if "%VERSIONS%"=="" set "VERSIONS=v1 v2"
+if "%VERSIONS%"=="" set "VERSIONS=current current_fixed v1 v2"
 for %%V in (%VERSIONS%) do call :run %%V
 "%PY%" "tools\make_summary.py"
 echo.
-echo Отчёты: reports\v1\report.html и reports\v2\report.html
-echo Покрытие кода: reports\v1\coverage\index.html и reports\v2\coverage\index.html
+echo Отчёты: reports\^<версия^>\report.html, покрытие кода: reports\^<версия^>\coverage\index.html
 echo Сводка: reports\summary.json
 exit /b %RC%
 

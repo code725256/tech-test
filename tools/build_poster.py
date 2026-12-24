@@ -45,7 +45,6 @@ def bullets(slide, x, y, w, h, items, size=BODY):
 
 def build():
     d = M.load()
-    v1, v2 = d["v1"], d["v2"]
     prs = Presentation()
     prs.slide_width, prs.slide_height = Mm(W), Mm(H)
     s = prs.slides.add_slide(prs.slide_layouts[6])
@@ -62,101 +61,103 @@ def build():
                                                      {"align": PP_ALIGN.CENTER})])
     y = 88
 
-    # ------------------------------------------------- 1. актуальность, 2. методы
-    h1 = 100
+    # ------------------------------------------------- 1. объект и цель, 2. методы
+    h1 = 96
     cw = (R - L - GAP) / 2
-    section(s, L, y, cw, h1, "1. Актуальность и цель")
-    bullets(s, L + 7, y + 24, cw - 14, h1 - 28, [
-        "Скрипт качает сайт по сети, а сеть подводит: 404, 500, 429, обрывы, зависания",
-        "Цель: ошибки не портят копию и не роняют программу",
-        "Задачи: 21 автотест, найти и исправить дефекты, сравнить v1 и v2",
-    ])
+    section(s, L, y, cw, h1, "1. Объект и цель")
+    bullets(s, L + 7, y + 23, cw - 14, h1 - 26, [
+        "Офлайн-копия Arknights Story Reader и моя программа arkoffline.py (serve: отдаёт копию, докачивает файлы)",
+        "Цель: ошибки в копии и в сети не ломают чтение и не портят файлы",
+    ], size=24)
+    text(s, Mm(L + 7), Mm(y + h1 - 25), Mm(cw - 14), Mm(23), [(M.SITE_CREDIT, 18, {"color": INK2})])
     x2 = L + cw + GAP
     section(s, x2, y, cw, h1, "2. Методы")
-    bullets(s, x2 + 7, y + 24, cw - 14, h1 - 28, [
-        "15 требований R1–R15, позитивные и негативные тест-кейсы",
-        "Внедрение сбоев: свой учебный сайт на 127.0.0.1",
-        "pytest, pytest-html, coverage; паузы виртуальные, D3 — реальный замер",
-        "Регрессия: одни и те же тесты для v1 и v2",
-    ])
+    bullets(s, x2 + 7, y + 23, cw - 14, h1 - 26, [
+        "pytest + Playwright, настоящий Edge; всё на 127.0.0.1, запросов наружу 0",
+        "Сбои: удалённые и испорченные файлы, выключенная программа, обрыв и «нет сети» при докачке",
+        "Один набор тестов для current и current_fixed; разбор каждого падения",
+    ], size=24)
     y += h1 + GAP
 
     # ------------------------------------------- 3. реализация и результаты
-    h3 = 362
+    h3 = 392
     section(s, L, y, R - L, h3, "3. Практическая реализация и результаты")
-    iy = y + 25
+    iy = y + 24
     lx, rx, colw = L + 7, L + (R - L) / 2 + 4, (R - L) / 2 - 11
-    # схема решения
-    bw, bh, by = 78, 34, iy + 2
-    bx = [lx, lx + bw + 12, lx + 2 * (bw + 12)]
-    b_test = frame(s, Mm(bx[0]), Mm(by), Mm(bw), Mm(bh), fill=NAVY, line=None, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    box_text(b_test, ["pytest", "21 тест"], SMALL, color=WHITE)
-    b_app = frame(s, Mm(bx[1]), Mm(by), Mm(bw), Mm(bh), fill=TINT, line=NAVY, width_pt=2,
-                  shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    box_text(b_app, ["arkoffline.py", "v1 · v2"], SMALL)
-    b_site = frame(s, Mm(bx[2]), Mm(by), Mm(bw), Mm(bh), fill=TINT, line=NAVY, width_pt=2,
-                   shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    box_text(b_site, ["Учебный сайт", "сбои по команде"], SMALL)
-    b_disk = frame(s, Mm(bx[1]), Mm(by + bh + 14), Mm(bw), Mm(26), fill=TINT, line=NAVY, width_pt=2,
-                   shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    box_text(b_disk, ["Копия на диске"], SMALL)
-    mid = by + bh / 2
-    arrow(s, Mm(bx[0] + bw), Mm(mid), Mm(bx[1]), Mm(mid))
-    arrow(s, Mm(bx[1] + bw), Mm(mid), Mm(bx[2]), Mm(mid))
-    arrow(s, Mm(bx[1] + bw / 2), Mm(by + bh), Mm(bx[1] + bw / 2), Mm(by + bh + 14))
-    arrow(s, Mm(bx[0] + bw / 2), Mm(by + bh), Mm(bx[1]), Mm(by + bh + 27), dash=True)
-    text(s, Mm(bx[2]), Mm(by + bh + 12), Mm(bw + 4), Mm(30),
-         [("404 · 500 · 429", SMALL, {}), ("обрыв · зависание", SMALL, {}), ("отключение", SMALL, {})])
-    # скриншот
-    sw = colw
-    s.shapes.add_picture(os.path.join(IMG, "screen_reader.png"), Mm(rx + colw - sw), Mm(iy), width=Mm(sw))
-    text(s, Mm(rx + colw - sw), Mm(iy + sw * 0.4 + 1), Mm(sw), Mm(11),
-         [("Скриншот: глава читается из копии, сайт выключен", SMALL, {"color": INK2})])
-    # графики
-    gy = iy + 122
-    text(s, Mm(lx), Mm(gy), Mm(colw), Mm(12), [("Тест-кейсы: пройдено и упало", 28, {"bold": True})])
-    s.shapes.add_picture(os.path.join(IMG, "chart_pass.png"), Mm(lx), Mm(gy + 13), width=Mm(colw))
-    text(s, Mm(rx), Mm(gy), Mm(colw), Mm(12), [("D3: ответ serve без сети", 28, {"bold": True})])
+    cs, fs, co, fo = d["cur_site"], d["fix_site"], d["cur_old"], d["fix_old"]
+    # ряд A: скриншот и что ломали
+    sw = 145
+    s.shapes.add_picture(os.path.join(IMG, "screen_site.png"), Mm(lx), Mm(iy), width=Mm(sw))
+    text(s, Mm(lx), Mm(iy + sw / 1.6 + 1), Mm(sw), Mm(20),
+         [("Главная копии через serve, кадр TC-22. Материалы игры — правообладателей", 16, {"color": INK2})])
+    tx = lx + sw + 10
+    text(s, Mm(tx), Mm(iy), Mm(R - 7 - tx), Mm(118), [
+        ("TC-22…37 в Edge на офлайн-копии: 7 позитивных, 9 негативных", 26, {"bold": True, "space_after": 6}),
+        ("Позитивные: главная, история, переход «Далее», картинки, комикс, оператор, поиск", SMALL,
+         {"bullet": True, "space_after": 4}),
+        ("Негативные: нет картинки, музыки, файла истории; битый JSON; неверный адрес; программа выключена; "
+         "обрыв докачки; нет сети при докачке", SMALL, {"bullet": True, "space_after": 4}),
+        ("Портится временная копия на жёстких ссылках; у каждого теста своя user_data и профиль браузера",
+         SMALL, {"bullet": True, "space_after": 4}),
+        ("Этап отработки: учебный стенд «Библиотека маяка», v1 → v2: %d → %d из %d (TC-01…21); "
+         "те же тесты прогнаны на current" % (d["v1"]["passed"], d["v2"]["passed"], d["v2"]["total"]), SMALL,
+         {"bullet": True, "color": INK2}),
+    ])
+    # ряд B: главный график и D3
+    gy = iy + sw / 1.6 + 19
+    text(s, Mm(lx), Mm(gy), Mm(colw), Mm(12), [("current против current_fixed", 28, {"bold": True})])
+    s.shapes.add_picture(os.path.join(IMG, "chart_main.png"), Mm(lx), Mm(gy + 13), width=Mm(colw))
+    text(s, Mm(rx), Mm(gy), Mm(colw), Mm(12), [("D3: докачка без сети, реальное время", 28, {"bold": True})])
     s.shapes.add_picture(os.path.join(IMG, "chart_d3.png"), Mm(rx), Mm(gy + 13), width=Mm(colw))
-    # таблица дефектов + источники
-    ty = gy + 13 + colw * 11 / 26 + 4
-    rows = [["ID", "Дефект", "Серьёзность", "v1", "v2"]]
+    text(s, Mm(rx), Mm(gy + 15 + colw * 9 / 26), Mm(colw), Mm(30), [
+        ("TC-36: ответ на отсутствующую картинку — %s с на current, %s с на current_fixed. Каждая полоса "
+         "слева — отдельный прогон; «не применимо» — 0." % (M.ru(d["d3"]["current"]), M.ru(d["d3"]["current_fixed"])),
+         SMALL, {"color": INK2})])
+    # ряд C: D1 до/после и таблица дефектов
+    cy = gy + 13 + colw * 12 / 26 + 4
+    text(s, Mm(lx), Mm(cy), Mm(colw), Mm(12), [("D1: картинка после обрыва докачки (TC-35)", 28, {"bold": True})])
+    s.shapes.add_picture(os.path.join(IMG, "d1_compare.png"), Mm(lx), Mm(cy + 13), width=Mm(colw))
+    b1 = d["d1"]["current"]
+    text(s, Mm(lx), Mm(cy + 14 + colw * 892 / 2584), Mm(colw), Mm(20),
+         [("current отдаёт %s из %s байт — фона нет; current_fixed — картинку целиком" % (
+             "{:,}".format(b1["bytes"]).replace(",", " "), "{:,}".format(b1["of"]).replace(",", " ")),
+           18, {"color": INK2})])
+    rows = [["ID", "Дефект моей программы", "current", "fixed"]]
     colors = {}
     for i, (k, df) in enumerate(d["s"]["defects"].items(), 1):
-        rows.append([k, M.SHORT_DEFECTS[k], df["severity"], "упал" if df["v1"] != "passed" else "прошёл",
-                     "прошёл" if df["v2"] == "passed" else "упал"])
-        colors[(i, 3)] = BAD if df["v1"] != "passed" else GOOD
-        colors[(i, 4)] = GOOD if df["v2"] == "passed" else BAD
-    cws = [Mm(18), Mm(212), Mm(52), Mm(32), Mm(36)]
-    table(s, Mm(lx), Mm(ty), cws, Mm(11), rows, SMALL, colors=colors,
-          align=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER])
-    sx = lx + 350 + 10
-    text(s, Mm(sx), Mm(ty - 1), Mm(R - 7 - sx), Mm(80),
-         [("Источники", 28, {"bold": True, "space_after": 2})] +
-         [("%d. %s" % (i, t), SMALL, {"space_after": 2}) for i, t in enumerate(M.SOURCES, 1)])
+        rows.append([k, M.SHORT_DEFECTS[k], "есть" if df["current"] == "present" else "нет",
+                     "есть" if df["current_fixed"] == "present" else "нет"])
+        colors[(i, 2)] = BAD if df["current"] == "present" else GOOD
+        colors[(i, 3)] = BAD if df["current_fixed"] == "present" else GOOD
+    text(s, Mm(rx), Mm(cy), Mm(colw), Mm(12), [("Дефекты D1–D6", 28, {"bold": True})])
+    table(s, Mm(rx), Mm(cy + 13), [Mm(18), Mm(176), Mm(38), Mm(34)], Mm(11), rows, SMALL, colors=colors,
+          align=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER])
+    text(s, Mm(rx), Mm(cy + 13 + 7 * 11 + 3), Mm(colw), Mm(30),
+         [("Источники: " + "; ".join(t.split(" — ")[0].split(":")[0].split(", ")[0] if i else
+                                       "arknights.timo.beer (Timo)" for i, t in enumerate(M.SOURCES)), 18,
+           {"color": INK2})])
     y += h3 + GAP
 
     # --------------------------------------------------- 4. выводы | QR
-    h4 = 112
+    h4 = 104
     qw = 158
     w4 = R - L - qw - GAP
     section(s, L, y, w4, h4, "4. Выводы и личный вклад")
     conc = [
-        "v1: %d из %d (%s%%) → v2: %d из %d. Исправлено %d дефектов из %d" % (
-            v1["passed"], v1["total"], M.ru(v1["pass_rate_percent"]), v2["passed"], v2["total"],
-            d["fixed"], d["n_def"]),
-        "D3: %s с → %s с (реальное время). 100%% — это этот набор тестов, а не «ошибок нет»" % (
-            M.ru(d["d3_mean"]["v1"]), M.ru(d["d3_mean"]["v2"])),
-        "Ограничения: проверен учебный сайт; «нет сети» — закрытые порты",
+        "Браузер: current %d из %d → current_fixed %d из %d; стенд: %d из %d → %d из %d. Исправлено %d из %d" % (
+            cs["passed"], cs["total"], fs["passed"], fs["total"], co["passed"], co["total"], fo["passed"],
+            fo["total"], d["fixed"], d["n_def"]),
+        "Сайт (не дефекты программы): портреты, которых нет в его списках; скрипт Cloudflare; свои сообщения об ошибках",
+        "Ошибки тестов: Т1–Т6 исправлены, все версии перепрогнаны. Ограничения: выборка копии, закрытые порты, только Edge",
     ]
-    paras = [(t, BODY, {"bullet": True, "space_after": 4}) for t in conc]
+    paras = [(t, 22, {"bullet": True, "space_after": 3}) for t in conc]
     for i, (n, c) in enumerate(M.members(), 1):
-        paras.append(("%d. %s — %s" % (i, n, c), BODY, {"space_after": 0}))
-    text(s, Mm(L + 7), Mm(y + 24), Mm(w4 - 14), Mm(h4 - 26), paras)
+        paras.append(("%d. %s — %s" % (i, n, c), 22, {"space_after": 0}))
+    text(s, Mm(L + 7), Mm(y + 22), Mm(w4 - 14), Mm(h4 - 24), paras)
     qx = L + w4 + GAP
     section(s, qx, y, qw, h4, "QR-КОД")
-    frame(s, Mm(qx + 6), Mm(y + 26), Mm(80), Mm(80), line=INK2, width_pt=1.5, dash=True, name="QR_PLACE")
-    text(s, Mm(qx + 92), Mm(y + 30), Mm(qw - 96), Mm(76),
+    frame(s, Mm(qx + 6), Mm(y + 23), Mm(76), Mm(76), line=INK2, width_pt=1.5, dash=True, name="QR_PLACE")
+    text(s, Mm(qx + 88), Mm(y + 27), Mm(qw - 92), Mm(76),
          [("Папка:", SMALL, {"bold": True})] +
          [(t, SMALL, {}) for t in ("презентация", "код", "инструкция", "видео")])
     y += h4 + GAP

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Графики для постера и презентации. Данные — только из reports/summary.json и reports/d3_timing.csv.
+"""Графики для постера и презентации. Данные — только из reports/summary.json.
 
   python tools/make_charts.py      -> poster/img/*.png и presentation/img/*.png
 """
@@ -41,46 +41,59 @@ def style(ax):
     ax.set_axisbelow(True)
 
 
-def chart_pass(s, path, w_cm, h_cm, fs):
+NA = "#9aa3ad"
+
+
+def chart_main(s, path, w_cm, h_cm, fs):
+    """Главный график: current против current_fixed, каждый набор тестов отдельно (версии не складываются)."""
     plt.rcParams["font.family"] = "Calibri"
     fig, ax = plt.subplots(figsize=(w_cm / 2.54, h_cm / 2.54), dpi=200)
-    vers = ["v2", "v1"]  # сверху вниз: v1, v2
-    labels = {"v1": "v1 (исходный)", "v2": "v2 (исправленный)"}
-    for i, v in enumerate(vers):
-        t = s["totals"][v]
-        p, fl = t["passed"], t["failed"]
-        ax.barh(i, p, color=GOOD, height=0.55, edgecolor="white", linewidth=2)
-        ax.text(p / 2, i, "%d пройдено" % p, ha="center", va="center", color="white", fontsize=fs, fontweight="bold")
-        if fl:
-            ax.barh(i, fl, left=p, color=CRITICAL, height=0.55, edgecolor="white", linewidth=2)
-            ax.text(p + fl / 2, i, "%d упало" % fl, ha="center", va="center", color="white", fontsize=fs, fontweight="bold")
-        ax.text(t["total"] + 0.4, i, ru(t["pass_rate_percent"]) + "%", va="center", color=TEXT, fontsize=fs, fontweight="bold")
-    ax.set_yticks(range(len(vers)), [labels[v] for v in vers], fontsize=fs, color=TEXT)
-    ax.set_xlim(0, s["totals"]["v1"]["total"] + 4.5)
-    ax.set_xticks([0, 5, 10, 15, 21])
-    ax.tick_params(axis="x", labelsize=fs * 0.8)
-    ax.set_xlabel("тест-кейсы, из %d" % s["totals"]["v1"]["total"], fontsize=fs * 0.8, color=TEXT2)
+    rows = [  # сверху вниз
+        ("current · TC-01…21", s["totals"]["current"]),
+        ("current_fixed · TC-01…21", s["totals"]["current_fixed"]),
+        ("current · TC-22…37 (Edge)", s["site_totals"]["current"]),
+        ("current_fixed · TC-22…37 (Edge)", s["site_totals"]["current_fixed"]),
+    ]
+    ys = [3.3, 2.3, 1.0, 0.0]
+    for (label, t), y in zip(rows, ys):
+        left = 0
+        for n, color, word in ((t["passed"], GOOD, "пройдено"), (t["failed"], CRITICAL, "упало"),
+                               (t.get("not_applicable", 0), NA, "не прим.")):
+            if not n:
+                continue
+            ax.barh(y, n, left=left, color=color, height=0.62, edgecolor="white", linewidth=2)
+            ax.text(left + n / 2, y, str(n) if n < 4 else "%d %s" % (n, word), ha="center", va="center",
+                    color="white", fontsize=fs, fontweight="bold")
+            left += n
+        ax.text(t["total"] + 0.4, y, "из %d" % t["total"], va="center", color=TEXT, fontsize=fs * 0.9)
+    ax.set_yticks(ys, [r[0] for r in rows], fontsize=fs * 0.9, color=TEXT)
+    ax.set_xlim(0, 25.5)
+    ax.set_xticks([0, 5, 10, 16, 21])
+    ax.tick_params(axis="x", labelsize=fs * 0.75)
+    ax.set_xlabel("тест-кейсы; зелёный — пройдено, красный — упало", fontsize=fs * 0.75, color=TEXT2)
     style(ax)
     fig.tight_layout()
     fig.savefig(path, facecolor="white")
     plt.close(fig)
 
 
-def chart_d3(runs, path, w_cm, h_cm, fs):
+def chart_d3(s, path, w_cm, h_cm, fs):
+    """D3 в браузере: ответ на отсутствующую картинку при докачке без сети, реальное время (TC-36)."""
     plt.rcParams["font.family"] = "Calibri"
     fig, ax = plt.subplots(figsize=(w_cm / 2.54, h_cm / 2.54), dpi=200)
-    vers = ["v2", "v1"]
-    labels = {"v1": "v1 (исходный)", "v2": "v2 (исправленный)"}
-    for i, v in enumerate(vers):
-        xs = runs[v]
-        mean = sum(xs) / len(xs)
-        ax.barh(i, mean, color=SERIES, height=0.55)
-        ax.scatter(xs, [i] * len(xs), s=60, color="white", edgecolor=TEXT, linewidth=1.5, zorder=3)
-        ax.text(mean + max(runs["v1"]) * 0.04, i, ru(mean) + " с", va="center", color=TEXT, fontsize=fs, fontweight="bold")
-    ax.set_yticks(range(len(vers)), [labels[v] for v in vers], fontsize=fs, color=TEXT)
-    ax.set_xlim(0, max(runs["v1"]) * 1.25)
+    d3 = s["d3_site_real_seconds"]
+    vers = [("current_fixed", "current_fixed"), ("current", "current")]
+    for i, (v, label) in enumerate(vers):
+        x = d3[v]
+        ax.barh(i, x, color=CRITICAL if x > 5 else GOOD, height=0.55)
+        ax.text(x + 1.5, i, ru(x) + " с", va="center", color=TEXT, fontsize=fs, fontweight="bold")
+    ax.axvline(5, color=TEXT2, linestyle="--", linewidth=1.2)
+    ax.text(5.8, 1.45, "порог 5 с (R14)", color=TEXT2, fontsize=fs * 0.75, va="center")
+    ax.set_yticks(range(len(vers)), [l for _, l in vers], fontsize=fs, color=TEXT)
+    ax.set_ylim(-0.6, 1.75)
+    ax.set_xlim(0, max(d3.values()) * 1.25)
     ax.tick_params(axis="x", labelsize=fs * 0.8)
-    ax.set_xlabel("реальное время, с · полоса — среднее, точки — 3 замера", fontsize=fs * 0.8, color=TEXT2)
+    ax.set_xlabel("реальное время ответа, с (TC-36, Edge)", fontsize=fs * 0.8, color=TEXT2)
     style(ax)
     fig.tight_layout()
     fig.savefig(path, facecolor="white")
@@ -91,12 +104,10 @@ def main():
     s, runs = load()
     for d in ("poster/img", "presentation/img"):
         os.makedirs(os.path.join(ROOT, d), exist_ok=True)
-    # постер: размер на листе в см, шрифт 26 пт на печати
-    chart_pass(s, os.path.join(ROOT, "poster/img/chart_pass.png"), 26, 11, 26)
-    chart_d3(runs, os.path.join(ROOT, "poster/img/chart_d3.png"), 26, 11, 26)
-    # слайды 16:9: шрифт 16 пт
-    chart_pass(s, os.path.join(ROOT, "presentation/img/chart_pass.png"), 17, 8, 16)
-    chart_d3(runs, os.path.join(ROOT, "presentation/img/chart_d3.png"), 17, 8, 16)
+    chart_main(s, os.path.join(ROOT, "poster/img/chart_main.png"), 26, 12, 24)
+    chart_d3(s, os.path.join(ROOT, "poster/img/chart_d3.png"), 26, 9, 24)
+    chart_main(s, os.path.join(ROOT, "presentation/img/chart_main.png"), 17, 8.5, 14)
+    chart_d3(s, os.path.join(ROOT, "presentation/img/chart_d3.png"), 17, 6.5, 14)
     print("графики готовы")
 
 

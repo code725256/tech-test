@@ -1,82 +1,71 @@
 # -*- coding: utf-8 -*-
-"""Настоящие скриншоты для постера и презентации (Microsoft Edge в режиме headless).
+"""Скриншоты для постера и презентации — только кадры, снятые браузерными тестами (reports/site).
 
-1) учебный сайт, прочитанный через `arkoffline.py serve` (v2) из скачанной копии;
-2) верх HTML-отчёта pytest для v1 (сводка: сколько тестов прошло и упало).
+  screen_site.png  — главная офлайн-копии в норме (current_fixed, TC-22);
+  d1_before.png    — TC-35 на current: после обрыва докачки фон сцены не показан (D1);
+  d1_after.png     — TC-35 на current_fixed: тот же шаг, фон на месте;
+  d1_compare.png   — оба кадра рядом с подписями.
 
-  python tools/make_screenshots.py   -> poster/img/screen_reader.png, poster/img/screen_report.png
+Кадры не перерисовываются и не правятся: только копирование, уменьшение и подписи сверху.
+  python tools/make_screenshots.py
 """
 import os
 import shutil
-import socket
-import subprocess
 import sys
-import tempfile
-import time
+
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [os.path.join(ROOT, "tests"), os.path.join(ROOT, "training_site")]
-from harness import free_port  # noqa: E402
-from server import TrainingSite  # noqa: E402
+SITE = os.path.join(ROOT, "reports", "site")
+OUT = [os.path.join(ROOT, "poster", "img"), os.path.join(ROOT, "presentation", "img")]
 
-EDGE = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"]
-
-
-def edge():
-    for p in EDGE:
-        if os.path.exists(p):
-            return p
-    raise SystemExit("Microsoft Edge не найден")
+SOURCES = {
+    "screen_site.png": ("current_fixed", "TC-22"),
+    "d1_before.png": ("current", "TC-35"),
+    "d1_after.png": ("current_fixed", "TC-35"),
+}
 
 
-def shot(url, out, w, h, profile):
-    if os.path.exists(out):
-        os.remove(out)
-    subprocess.run([edge(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--virtual-time-budget=5000",
-                    "--user-data-dir=" + profile, "--window-size=%d,%d" % (w, h), "--screenshot=" + out, url],
-                   check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for _ in range(100):  # Edge дописывает файл уже после выхода процесса
-        if os.path.exists(out) and os.path.getsize(out) > 0:
-            break
-        time.sleep(0.2)
-    else:
-        raise SystemExit("Edge не создал %s" % out)
-    time.sleep(0.5)
-    print("скриншот:", os.path.relpath(out, ROOT))
+def font(size, bold=False):
+    for name in (("calibrib.ttf" if bold else "calibri.ttf"), "arial.ttf"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def compare(before, after, out):
+    a, b = Image.open(before).convert("RGB"), Image.open(after).convert("RGB")
+    w, h = a.size
+    gap, head = 24, 92
+    img = Image.new("RGB", (w * 2 + gap, h + head), "white")
+    img.paste(a, (0, head))
+    img.paste(b, (w + gap, head))
+    d = ImageDraw.Draw(img)
+    for x, title, note, color in ((0, "current — до исправления", "картинка отдана обрезанной: фона нет", (200, 40, 40)),
+                                  (w + gap, "current_fixed — после", "та же сцена, фон на месте", (10, 130, 35))):
+        d.text((x + 8, 6), title, fill=color, font=font(40, True))
+        d.text((x + 8, 52), note, fill=(60, 60, 60), font=font(30))
+    img.save(out, optimize=True)
 
 
 def main():
-    img = os.path.join(ROOT, "poster", "img")
-    os.makedirs(img, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="screens ", ignore_cleanup_errors=True) as work:
-        work = os.path.realpath(work)  # полный путь вместо короткого KAZAKH~1: с коротким Edge не пишет файл
-        profile = os.path.join(work, "edge profile")
-        p1 = free_port(8100)
-        site = TrainingSite(p1, free_port(p1 + 1)).start()
-        copy = os.path.join(work, "копия")
-        app = os.path.join(ROOT, "app", "v2", "arkoffline.py")
-        subprocess.run([sys.executable, app, "update", "--dir", copy, "--site", site.site_url,
-                        "--assets", site.assets_url, "--rate", "100"], check=True, stdout=subprocess.DEVNULL)
-        port = free_port(site.ports[1] + 1)
-        srv = subprocess.Popen([sys.executable, app, "serve", "--dir", copy, "--port", str(port), "--no-browser",
-                                "--no-fill"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        try:
-            for _ in range(50):
-                with socket.socket() as s:
-                    if s.connect_ex(("127.0.0.1", port)) == 0:
-                        break
-                time.sleep(0.1)
-            site.stop()  # сайт выключен: страница приходит только из локальной копии
-            shot("http://127.0.0.1:%d/story.html?id=ch01" % port, os.path.join(img, "screen_reader.png"),
-                 1000, 400, profile)
-        finally:
-            srv.kill()
-            srv.wait()
-        report = "file:///" + os.path.join(ROOT, "reports", "v1", "report.html").replace("\\", "/").replace(" ", "%20")
-        shot(report + "?collapsed=all", os.path.join(img, "screen_report.png"), 1300, 900, profile)
-    for name in ("screen_reader.png", "screen_report.png"):
-        shutil.copy(os.path.join(img, name), os.path.join(ROOT, "presentation", "img", name))
+    for d in OUT:
+        os.makedirs(d, exist_ok=True)
+        for old in ("screen_reader.png", "screen_report.png"):
+            if os.path.exists(os.path.join(d, old)):
+                os.remove(os.path.join(d, old))
+    for name, (ver, tc) in SOURCES.items():
+        src = os.path.join(SITE, ver, tc + ".png")
+        if not os.path.exists(src):
+            sys.exit("нет кадра %s — сначала run_site_tests.bat" % os.path.relpath(src, ROOT))
+        for d in OUT:
+            shutil.copy(src, os.path.join(d, name))
+        print("скриншот:", name, "<-", ver, tc)
+    for d in OUT:
+        compare(os.path.join(d, "d1_before.png"), os.path.join(d, "d1_after.png"), os.path.join(d, "d1_compare.png"))
+    print("скриншот: d1_compare.png")
 
 
 if __name__ == "__main__":

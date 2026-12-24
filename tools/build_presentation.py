@@ -70,9 +70,14 @@ def code_box(s, x, y, w, h, caption, lines, first_no, color):
         r.font.name, r.font.size, r.font.color.rgb = "Courier New", Pt(14), INK
 
 
+def picture(s, path, x, y, w=None, h=None):
+    return s.shapes.add_picture(path, x, y, width=w, height=h)
+
+
 def build():
     d = M.load()
-    v1, v2 = d["v1"], d["v2"]
+    cs, fs, co, fo = d["cur_site"], d["fix_site"], d["cur_old"], d["fix_old"]
+    ru = M.ru
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     blank = prs.slide_layouts[6]
@@ -80,149 +85,153 @@ def build():
     # 1. тема и команда -------------------------------------------------------
     s = prs.slides.add_slide(blank)
     bg(s, NAVY)
-    text(s, Inches(0.8), Inches(0.8), Inches(9.5), Inches(2.0),
+    text(s, Inches(0.8), Inches(0.8), Inches(11.5), Inches(2.0),
          [(M.TITLE, 54, {"bold": True, "color": WHITE, "font": HEAD_FONT})], anchor=MSO_ANCHOR.BOTTOM)
     text(s, Inches(0.8), Inches(3.0), Inches(11.7), Inches(0.6), [(M.SUBTITLE, 24, {"color": ICE})])
     paras = [(n, 22, {"color": WHITE, "space_after": 4, "ph": PH_DARK}) for n, _ in M.members()]
     paras.append(("%s · %s" % (M.group(), M.DISCIPLINE), 18, {"color": ICE, "space_before": 10, "ph": PH_DARK}))
-    text(s, Inches(0.8), Inches(4.2), Inches(11.7), Inches(2.4), paras)
+    text(s, Inches(0.8), Inches(4.0), Inches(11.7), Inches(2.4), paras)
+    text(s, Inches(0.8), Inches(6.75), Inches(11.7), Inches(0.4), [(M.SITE_CREDIT_SHORT, 12, {"color": ICE})])
     s.notes_slide.notes_text_frame.text = (
-        "Участник 1. Здравствуйте. Наша тема — тестирование обработки ошибок. Объект — скрипт arkoffline.py, "
-        "который делает офлайн-копию сайта и показывает её через локальный сервер.")
+        "Участник 1. Здравствуйте. Наша тема — тестирование обработки ошибок. Объект — офлайн-копия сайта "
+        "Arknights Story Reader и моя программа arkoffline.py, которая отдаёт эту копию в браузер и докачивает "
+        "недостающее.")
 
-    # 2. проблема и цель -------------------------------------------------------
+    # 2. объект ----------------------------------------------------------------
     s = prs.slides.add_slide(blank)
-    title(s, "Сеть подводит — копия не должна портиться")
-    text(s, Inches(0.6), Inches(1.5), Inches(5.6), Inches(4.8), [
-        ("Проблема", 20, {"bold": True, "color": NAVY, "space_after": 4}),
-        ("Скрипт скачивает сотни файлов. Любой сбой сети может оставить битый файл или уронить программу",
-         18, {"space_after": 18}),
-        ("Цель", 20, {"bold": True, "color": NAVY, "space_after": 4}),
-        ("Проверить 15 требований к обработке ошибок, найти дефекты, исправить их и доказать исправление "
-         "повторным прогоном", 18, {"space_after": 18}),
-        ("Только учебный сайт на 127.0.0.1 — чужой сайт не трогаем", 18, {"italic": True, "color": INK2}),
+    title(s, "Офлайн-копия читается через мою программу")
+    picture(s, os.path.join(IMG, "screen_site.png"), Inches(0.6), Inches(1.45), w=Inches(6.6))
+    text(s, Inches(0.6), Inches(5.65), Inches(6.6), Inches(0.7),
+         [("Главная копии в Edge, кадр теста TC-22 (current_fixed). " + M.SITE_CREDIT_SHORT, 11, {"color": INK2})])
+    text(s, Inches(7.6), Inches(1.45), Inches(5.2), Inches(1.6), [
+        ("arkoffline.py serve отдаёт копию на 127.0.0.1 и докачивает недостающие файлы. Сайт чужой (автор "
+         "Timo), программа — моя: проверяем её.", 16, {"space_after": 6}),
     ])
-    faults = [("404", "файла нет"), ("500", "ошибка сервера"), ("429", "слишком часто"),
-              ("обрыв", "файл не докачан"), ("зависание", "нет ответа"), ("нет сети", "порты закрыты")]
-    for k, (code, desc) in enumerate(faults):
-        cx = Inches(6.8 + (k % 3) * 2.05)
-        cy = Inches(1.8 + (k // 3) * 2.6)
-        c = frame(s, cx, cy, Inches(1.75), Inches(1.75), fill=BAD if k < 3 else NAVY, line=None,
-                  shape=MSO_SHAPE.OVAL)
-        box_text(c, [code], 20 if len(code) < 6 else 16, color=WHITE)
-        text(s, cx - Inches(0.15), cy + Inches(1.8), Inches(2.05), Inches(0.4),
-             [(desc, 14, {"align": PP_ALIGN.CENTER, "color": INK2})])
+    faults = ["Нет картинки или музыки", "Нет файла истории", "Битый JSON каталога", "Неверный адрес",
+              "Программа выключена", "Обрыв при докачке", "Нет сети при докачке"]
+    for k, f in enumerate(faults):
+        cx = Inches(7.6 + (k % 2) * 2.65)
+        cy = Inches(3.2 + (k // 2) * 0.82)
+        c = frame(s, cx, cy, Inches(2.5), Inches(0.68), fill=BAD if k >= 5 else TINT, line=None,
+                  shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+        box_text(c, [f], 14, color=WHITE if k >= 5 else INK)
+    text(s, Inches(7.6), Inches(6.55), Inches(5.2), Inches(0.5),
+         [("Красное — где нашлись дефекты программы", 12, {"color": INK2})])
     s.notes_slide.notes_text_frame.text = (
-        "Участник 1. Скрипт качает много файлов, а сеть ненадёжна: сервер отвечает 404, 500, 429, передача "
-        "обрывается или зависает. Наша цель — проверить, что такие ошибки не портят копию и не роняют программу. "
-        "Тестировали только свой учебный сайт на 127.0.0.1.")
+        "Участник 1. Слева — моя офлайн-копия в браузере: страницы и картинки отдаёт моя программа. Сайт чужой, "
+        "его сделал Timo, материалы игры принадлежат правообладателям, копия используется локально. Мы проверяли, "
+        "что происходит, когда что-то идёт не так: нет файла, битый JSON, программа выключена, обрыв или нет сети "
+        "при докачке.")
 
-    # 3. архитектура и методы ---------------------------------------------------
+    # 3. как тестируем ---------------------------------------------------------
     s = prs.slides.add_slide(blank)
-    title(s, "Стенд: сбои включаются по команде теста")
-    bw, bh = Inches(2.3), Inches(1.0)
-    xs = [Inches(0.6), Inches(3.5), Inches(6.4)]
-    y0 = Inches(1.8)
-    b1 = frame(s, xs[0], y0, bw, bh, fill=NAVY, line=None, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    box_text(b1, ["pytest", "21 тест-кейс"], 16, color=WHITE)
-    b2 = frame(s, xs[1], y0, bw, bh, fill=TINT, line=NAVY, width_pt=1.5, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    box_text(b2, ["arkoffline.py", "v1 и v2"], 16)
-    b3 = frame(s, xs[2], y0, bw, bh, fill=TINT, line=NAVY, width_pt=1.5, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    box_text(b3, ["Учебный сайт", "127.0.0.1:8100/8101"], 16)
-    b4 = frame(s, xs[1], y0 + Inches(1.9), bw, Inches(0.85), fill=TINT, line=NAVY, width_pt=1.5,
-               shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    box_text(b4, ["Копия на диске"], 16)
+    title(s, "Настоящий браузер, всё только на 127.0.0.1")
+    bw, bh = Inches(2.5), Inches(1.05)
+    y0 = Inches(1.75)
+    xs = [Inches(0.6), Inches(3.75), Inches(6.9)]
+    labels = [["pytest + Playwright", "%d тестов в Edge" % cs["total"]], ["Microsoft Edge", "своя user_data"],
+              ["arkoffline.py serve", "current / current_fixed"]]
+    for k, (x, lab) in enumerate(zip(xs, labels)):
+        b = frame(s, x, y0, bw, bh, fill=NAVY if k == 0 else TINT, line=None if k == 0 else NAVY, width_pt=1.5,
+                  shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+        box_text(b, lab, 16, color=WHITE if k == 0 else INK)
     mid = y0 + bh // 2
     arrow(s, xs[0] + bw, mid, xs[1], mid, width_pt=2)
     arrow(s, xs[1] + bw, mid, xs[2], mid, width_pt=2)
-    arrow(s, xs[1] + bw // 2, y0 + bh, xs[1] + bw // 2, y0 + Inches(1.9), width_pt=2)
-    arrow(s, xs[0] + bw // 2, y0 + bh, xs[1], y0 + Inches(2.3), width_pt=2, dash=True)
-    text(s, xs[2], y0 + Inches(1.2), bw + Inches(0.3), Inches(1.5),
-         [("Сбои: 404, 500, 429, 403, обрыв, зависание, отключение", 14, {"color": INK2})])
-    text(s, Inches(9.3), Inches(1.6), Inches(3.5), Inches(5), [
-        ("Методы", 20, {"bold": True, "color": NAVY, "space_after": 6}),
-        ("Позитивные и негативные тест-кейсы", 16, {"bullet": True, "space_after": 6}),
-        ("Внедрение сбоев на своём сервере", 16, {"bullet": True, "space_after": 6}),
-        ("Виртуальные паузы: тест не ждёт минуту", 16, {"bullet": True, "space_after": 6}),
-        ("Регрессия: одни тесты для v1 и v2", 16, {"bullet": True, "space_after": 6}),
-        ("pytest-html и coverage для отчётов", 16, {"bullet": True}),
+    b4 = frame(s, xs[1] + Inches(0.4), y0 + Inches(1.9), bw, Inches(0.95), fill=TINT, line=NAVY, width_pt=1.5,
+               shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    box_text(b4, ["Временная копия", "файлы удалены / испорчены"], 14)
+    b5 = frame(s, xs[2] + Inches(0.2), y0 + Inches(1.9), bw, Inches(0.95), fill=TINT, line=BAD, width_pt=1.5,
+               shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    box_text(b5, ["Источник докачки", "обрыв или выключен"], 14)
+    arrow(s, xs[2] + bw // 2 - Inches(0.4), y0 + bh, xs[1] + Inches(0.4) + bw // 2, y0 + Inches(1.9), width_pt=2)
+    arrow(s, xs[2] + bw // 2 + Inches(0.4), y0 + bh, xs[2] + Inches(0.2) + bw // 2 + Inches(0.4), y0 + Inches(1.9), width_pt=2)
+    text(s, Inches(0.6), Inches(4.95), Inches(8.6), Inches(1.9), [
+        ("Запросы не на 127.0.0.1 блокируются и считаются: в каждом тесте — 0.", 16, {"space_after": 8}),
+        ("Каждое падение разобрано: дефект программы, поведение сайта или ошибка теста.", 16, {"space_after": 8}),
+        ("Этап отработки: учебный стенд «Библиотека маяка», v1 и v2 — %d тест; теперь они идут и на current."
+         % d["v1"]["total"], 14, {"color": INK2}),
     ])
-    text(s, Inches(0.6), Inches(5.2), Inches(8.4), Inches(1.4), [
-        ("Тест включает сбой на сайте, запускает скрипт и проверяет файлы на диске побайтно. "
-         "Без единого обращения к настоящему сайту.", 16, {"color": INK2})])
+    text(s, Inches(9.75), Inches(1.6), Inches(3.1), Inches(5), [
+        ("Наборы", 20, {"bold": True, "color": NAVY, "space_after": 6}),
+        ("TC-22…37: офлайн-копия в Edge — 7 позитивных, 9 негативных", 15, {"bullet": True, "space_after": 6}),
+        ("TC-01…21: стенд — 404, 429, 500, обрывы, нет сети", 15, {"bullet": True, "space_after": 6}),
+        ("Один набор для current и current_fixed", 15, {"bullet": True}),
+    ])
     s.notes_slide.notes_text_frame.text = (
-        "Участник 2. Мы написали учебный сайт на стандартной библиотеке Python. Тест говорит ему: на этот файл "
-        "ответь 500 или оборви передачу. Потом запускает скрипт и сравнивает файлы на диске с оригиналом. "
-        "Паузы виртуальные: если программа хочет ждать минуту, тест это фиксирует, но не ждёт.")
+        "Участник 2. Тест через Playwright открывает настоящий Edge, а копию отдаёт моя программа. Для сбоев "
+        "портится временная копия, а для докачки есть локальный источник, который обрывает передачу или "
+        "выключен. Все запросы наружу блокируются, их ноль. Сначала тесты отрабатывались на учебном стенде с "
+        "версиями v1 и v2.")
 
-    # 4. результаты v1 / v2 ------------------------------------------------------
+    # 4. результаты current vs current_fixed -----------------------------------
     s = prs.slides.add_slide(blank)
-    title(s, "v1: %d из %d → v2: %d из %d" % (v1["passed"], v1["total"], v2["passed"], v2["total"]))
-    s.shapes.add_picture(os.path.join(IMG, "chart_pass.png"), Inches(0.5), Inches(1.4), width=Inches(6.2))
-    s.shapes.add_picture(os.path.join(IMG, "chart_d3.png"), Inches(6.8), Inches(1.4), width=Inches(6.2))
-    text(s, Inches(0.6), Inches(4.35), Inches(6), Inches(0.4), [("Тест-кейсы", 14, {"color": INK2})])
-    text(s, Inches(6.9), Inches(4.35), Inches(6), Inches(0.4),
-         [("D3: ответ serve без сети, реальное время", 14, {"color": INK2})])
+    title(s, "current против current_fixed")
+    picture(s, os.path.join(IMG, "chart_main.png"), Inches(0.4), Inches(1.35), w=Inches(7.3))
+    picture(s, os.path.join(IMG, "chart_d3.png"), Inches(7.85), Inches(1.35), w=Inches(5.1))
+    text(s, Inches(7.95), Inches(3.35), Inches(5), Inches(0.9),
+         [("D3: докачка без сети, ответ на отсутствующую картинку — реальное время в Edge (TC-36)", 13,
+           {"color": INK2})])
+    text(s, Inches(0.6), Inches(5.0), Inches(7), Inches(0.4),
+         [("Каждая полоса — отдельный прогон; «не применимо» — 0 на обеих версиях", 13, {"color": INK2})])
     sv = d["sev"]
-    stat(s, Inches(0.6), Inches(5.3), Inches(3.8), "%d дефектов" % d["n_def"],
+    stat(s, Inches(0.6), Inches(5.55), Inches(3.8), "%d дефектов" % d["n_def"],
          "высокая %d · средняя %d · низкая %d; исправлено %d из %d" % (
              sv.get("высокая", 0), sv.get("средняя", 0), sv.get("низкая", 0), d["fixed"], d["n_def"]), BAD)
-    stat(s, Inches(4.75), Inches(5.3), Inches(3.8), "%d / %d" % (d["req"]["covered"], d["req"]["total"]),
+    stat(s, Inches(4.75), Inches(5.55), Inches(3.8), "%d / %d" % (d["req_all"]["covered"], d["req_all"]["total"]),
          "требований покрыто тестами")
-    stat(s, Inches(8.9), Inches(5.3), Inches(3.8), "%s%% · %s%%" % (M.ru(d["cov1"]), M.ru(d["cov2"])),
-         "покрытие кода v1 · v2 (coverage)")
+    stat(s, Inches(8.9), Inches(5.55), Inches(3.8), "0", "запросов наружу в TC-22…37")
     s.notes_slide.notes_text_frame.text = (
-        "Участник 2. На исходной версии прошло 15 тестов из 21, упало 6 — это шесть дефектов. После исправлений "
-        "проходят все 21. Справа — дефект D3: без сети сервер отвечал 76 секунд, после исправления около 4. "
-        "Время реальное, по 3 замера.")
+        "Участник 2. В браузере на current прошло %d из %d, упали три теста — это дефекты D1, D3 и D6. На "
+        "старом наборе current проходит %d из %d. После исправлений current_fixed проходит все: %d из %d и %d из "
+        "%d. Справа D3: без сети картинка отвечала %s секунды, после исправления %s." % (
+            cs["passed"], cs["total"], co["passed"], co["total"], fs["passed"], fs["total"], fo["passed"],
+            fo["total"], ru(d["d3"]["current"]), ru(d["d3"]["current_fixed"])))
 
-    # 5. пример D1: код до и после ----------------------------------------------
+    # 5. D1 до и после ---------------------------------------------------------
     s = prs.slides.add_slide(blank)
-    title(s, "D1: оборванный файл сохранялся как целый")
-    n1, before = code_lines(os.path.join(ROOT, "app", "v1", "arkoffline.py"), r"if size is not None and got != size", 3)
-    n2, after = code_lines(os.path.join(ROOT, "app", "v2", "arkoffline.py"), r"# D1:", 6)
-    text(s, Inches(0.6), Inches(1.3), Inches(12.1), Inches(0.9), [
-        ("Сайт оборвал передачу на середине — v1 сохранила 261 байт из 522 и отметила файл скачанным; "
-         "следующий запуск его не исправляет. ", 16, {}),
+    title(s, "D1: оборванная картинка сохранялась как целая")
+    picture(s, os.path.join(IMG, "d1_compare.png"), Inches(0.6), Inches(1.35), w=Inches(12.1))
+    b, of = d["d1"]["current"]["bytes"], d["d1"]["current"]["of"]
+    text(s, Inches(0.6), Inches(5.65), Inches(12.1), Inches(1.4), [
+        ("Источник оборвал передачу на середине — current сохранила %s из %s байт и отдаёт половину картинки при "
+         "каждом запросе: фона нет. current_fixed сверяет размер с Content-Length и докачивает файл заново." % (
+             "{:,}".format(b).replace(",", " "), "{:,}".format(of).replace(",", " ")), 16, {"space_after": 6}),
+        ("Тест TC-35 · серьёзность высокая · причина: app/current/arkoffline.py:448 · кадры — из прогона тестов. "
+         + M.SITE_CREDIT_SHORT, 12, {"color": INK2}),
     ])
-    text(s, Inches(0.6), Inches(1.95), Inches(12.1), Inches(0.4),
-         [("Серьёзность: высокая · тест TC-10 · причина: app/v1/arkoffline.py:258", 16, {"bold": True, "color": BAD})])
-    code_box(s, Inches(0.6), Inches(2.45), Inches(12.1), Inches(1.1), "До (v1): размер сверяется, только если известен",
-             before, n1, BAD)
-    code_box(s, Inches(0.6), Inches(4.1), Inches(12.1), Inches(1.95),
-             "После (v2): неизвестный размер берём из заголовка Content-Length", after, n2, GOOD)
-    text(s, Inches(0.6), Inches(6.45), Inches(12.1), Inches(0.5),
-         [("Остальные исправления: D2 — повтор при обрыве текста; D3 — одна попытка в serve; D4 — удаление "
-           "старого errors.txt; D5 — сообщение вместо traceback; D6 — повтор после сбоя сети", 14,
-           {"color": INK2})])
     s.notes_slide.notes_text_frame.text = (
-        "Участник 3 (или 2). Самый серьёзный дефект — D1. Если размер файла заранее неизвестен, v1 не проверяет, "
-        "докачан ли он. Оборванная картинка сохраняется и навсегда отмечается как готовая. Исправление — сверять "
-        "число байт с заголовком Content-Length. Это три строки кода.")
+        "Участник 3 (или 2). Самый серьёзный дефект — D1. Мы обрываем докачку фона на середине. Текущая версия "
+        "сохраняет половину файла как целый и потом всегда отдаёт её — слева фона нет. Исправленная сверяет "
+        "размер с заголовком Content-Length и не сохраняет оборванный файл — справа фон на месте.")
 
-    # 6. выводы и вклад -----------------------------------------------------------
+    # 6. выводы -----------------------------------------------------------------
     s = prs.slides.add_slide(blank)
     bg(s, NAVY)
     title(s, "Выводы", dark=True)
-    text(s, Inches(0.6), Inches(1.5), Inches(7.2), Inches(5), [
-        ("Подтверждено и исправлено 6 дефектов: 4 известных заранее и 2 гипотезы", 18,
-         {"bullet": True, "color": WHITE, "space_after": 10}),
-        ("v2 проходит все 21 тест; D3 быстрее в %s раза" % M.ru(d["d3_ratio"]), 18,
-         {"bullet": True, "color": WHITE, "space_after": 10}),
-        ("100% — это результат нашего набора тестов, а не гарантия, что ошибок нет", 18,
-         {"bullet": True, "color": WHITE, "space_after": 10}),
-        ("Ограничения: учебный сайт; «нет сети» = закрытые порты", 18, {"bullet": True, "color": ICE}),
+    text(s, Inches(0.6), Inches(1.45), Inches(7.4), Inches(5.6), [
+        ("Моя программа: 6 дефектов (D1–D6) подтверждены на current и исправлены в current_fixed, по коммиту на "
+         "каждый", 17, {"bullet": True, "color": WHITE, "space_after": 8}),
+        ("Чужой сайт: портреты, которых нет в его списках; скрипт Cloudflare; понятные сообщения об ошибках "
+         "есть — это не дефекты программы", 17, {"bullet": True, "color": WHITE, "space_after": 8}),
+        ("Ошибки тестов: 6 найдено и исправлено, все версии перепрогнаны", 17,
+         {"bullet": True, "color": WHITE, "space_after": 8}),
+        ("Ограничения: выборка копии; «нет сети» = закрытые порты; только Edge; перевод и синхронизация не "
+         "тестировались", 17, {"bullet": True, "color": ICE, "space_after": 8}),
+        ("100% на current_fixed — это наш набор тестов, а не гарантия, что ошибок нет", 17,
+         {"bullet": True, "color": ICE}),
     ])
     paras = [("Вклад участников", 20, {"bold": True, "color": WHITE, "space_after": 8})]
     for n, c in M.members():
         paras.append(("%s — %s" % (n, c), 16, {"color": WHITE, "space_after": 6, "ph": PH_DARK}))
-    card = frame(s, Inches(8.2), Inches(1.5), Inches(4.6), Inches(4.6), fill=RGBColor(0x2B, 0x4D, 0x63), line=None,
+    card = frame(s, Inches(8.4), Inches(1.45), Inches(4.4), Inches(4.6), fill=RGBColor(0x2B, 0x4D, 0x63), line=None,
                  shape=MSO_SHAPE.ROUNDED_RECTANGLE)
     card.adjustments[0] = 0.05
-    text(s, Inches(8.5), Inches(1.75), Inches(4.0), Inches(4.2), paras)
+    text(s, Inches(8.7), Inches(1.7), Inches(3.8), Inches(4.2), paras)
     s.notes_slide.notes_text_frame.text = (
-        "Участник 3 (или 1). Итог: шесть дефектов подтверждены тестами и исправлены, каждый отдельным коммитом. "
-        "Сто процентов на v2 значит, что прошёл наш набор, а не что ошибок нет. Спасибо, готовы ответить на вопросы.")
+        "Участник 3 (или 1). Итог: шесть дефектов моей программы подтверждены на офлайн-копии и на стенде и "
+        "исправлены. Отдельно мы перечислили поведение чужого сайта и свои ошибки в тестах. Сто процентов на "
+        "исправленной версии — это наш набор тестов, а не доказательство, что ошибок нет. Спасибо.")
 
     cp = prs.core_properties
     cp.author, cp.last_modified_by, cp.title = "Команда проекта", "", M.TITLE

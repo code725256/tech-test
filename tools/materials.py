@@ -19,18 +19,26 @@ PH_NAME, PH_GROUP, PH_CONTRIB = "[ФИО]", "[Группа]", "[Вклад]"
 UNIVERSITY = "ASTANA INTERNATIONAL UNIVERSITY"  # как в макете из задания; проверить перед печатью
 DISCIPLINE = "Технология тестирования программного обеспечения"
 TITLE = "Тестирование обработки ошибок"
-SUBTITLE = "загрузчик офлайн-копии сайта arkoffline.py · тема 26"
+SUBTITLE = "офлайн-копия Arknights Story Reader и моя программа arkoffline.py · тема 26"
+
+# Источник: подпись везде, где показан сайт
+SITE_CREDIT = ("Источник: arknights.timo.beer — Arknights Story Reader, автор сайта Timo. Материалы игры принадлежат "
+               "правообладателям. Офлайн-копия используется локально, в учебных целях; в материалы проекта и архив "
+               "не входит.")
+SITE_CREDIT_SHORT = "Сайт: arknights.timo.beer (автор Timo); материалы игры — правообладателей; копия локальная, учебная"
 
 SHORT_DEFECTS = {
     "D1": "Оборванный файл сохраняется как целый",
     "D2": "Нет повтора при обрыве HTML/JS/CSS",
-    "D3": "serve без сети отвечает больше минуты",
+    "D3": "Докачка без сети отвечает больше минуты",
     "D4": "Остаётся старый errors.txt",
     "D5": "Первый запуск без сети: traceback",
-    "D6": "serve не докачивает после сбоя сети",
+    "D6": "После сбоя сети файл не докачивается",
 }
 
 SOURCES = [
+    "Arknights Story Reader, arknights.timo.beer (автор Timo) — объект офлайн-копии; материалы игры принадлежат правообладателям",
+    "Документация Playwright for Python; Microsoft Edge (channel msedge)",
     "Документация Python 3: urllib.request, http.client, http.server",
     "RFC 9110 HTTP Semantics: коды 404, 429, 500, Content-Length, Range",
     "Документация pytest, pytest-html, coverage.py",
@@ -43,26 +51,38 @@ def ru(x, nd=1):
 
 
 def load():
+    """Всё для материалов из reports/summary.json (и d3_timing.csv стенда). Версии не складываются."""
     with open(os.path.join(ROOT, "reports", "summary.json"), encoding="utf-8") as f:
         s = json.load(f)
-    with open(os.path.join(ROOT, "reports", "d3_timing.csv"), encoding="utf-8-sig") as f:
-        rows = list(csv.DictReader(f))
     runs = {}
-    for r in rows:
-        runs.setdefault(r["version"], []).append(float(r["real_seconds"]))
-    m = {v: sum(x) / len(x) for v, x in runs.items()}
+    p = os.path.join(ROOT, "reports", "d3_timing.csv")
+    if os.path.exists(p):
+        with open(p, encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                runs.setdefault(r["version"], []).append(float(r["real_seconds"]))
+    stand_mean = {v: sum(x) / len(x) for v, x in runs.items()}
     sev = {}
     for d in s["defects"].values():
         sev[d["severity"]] = sev.get(d["severity"], 0) + 1
-    fixed = sum(1 for d in s["defects"].values() if d["v1"] != "passed" and d["v2"] == "passed")
-    with open(os.path.join(ROOT, "app", "v1", "arkoffline.py"), encoding="utf-8") as f:
+    present = {v: sum(1 for d in s["defects"].values() if d[v] == "present") for v in ("v1", "v2", "current", "current_fixed")}
+    fixed = sum(1 for d in s["defects"].values() if d["current"] == "present" and d["current_fixed"] == "absent")
+    with open(os.path.join(ROOT, "app", "current", "arkoffline.py"), encoding="utf-8") as f:
         loc = sum(1 for _ in f)
-    t1, t2 = s["totals"]["v1"], s["totals"]["v2"]
+    t = s["totals"]
+    st = s["site_totals"]
+    all_req = list(REQUIREMENTS) + [r for r in s["requirements_site"] if r not in REQUIREMENTS]
+    used = {c["requirement"] for c in s["cases"] + s["site_cases"]}
     return {
-        "s": s, "runs": runs, "d3_mean": m, "d3_ratio": m["v1"] / m["v2"],
-        "v1": t1, "v2": t2, "n_def": len(s["defects"]), "sev": sev, "fixed": fixed, "loc": loc,
+        "s": s, "runs": runs, "stand_mean": stand_mean,
+        "old": t, "site": st,                       # old: TC-01…21 по версиям; site: TC-22…37
+        "cur_old": t["current"], "fix_old": t["current_fixed"], "cur_site": st["current"], "fix_site": st["current_fixed"],
+        "v1": t["v1"], "v2": t["v2"],
+        "d3": s["d3_site_real_seconds"], "d1": s["d1_site_refill"],
+        "n_def": len(s["defects"]), "sev": sev, "present": present, "fixed": fixed, "loc": loc,
         "density": len(s["defects"]) / loc * 1000, "req": s["requirements_covered"],
-        "cov1": t1["code_coverage"]["percent"], "cov2": t2["code_coverage"]["percent"],
+        "n_req_site": len(s["requirements_site"]), "sample": s.get("site_sample"),
+        "findings": s.get("findings", []),
+        "req_all": {"covered": sum(1 for r in all_req if r in used), "total": len(all_req)},
     }
 
 
