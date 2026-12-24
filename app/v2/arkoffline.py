@@ -22,6 +22,7 @@ import time
 import webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from email.utils import formatdate, parsedate_to_datetime
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlsplit
@@ -228,7 +229,8 @@ class Fetcher:
                         time.sleep(5)
                         continue
                     time.sleep(3 * (attempt + 1))
-                except (URLError, socket.timeout, ConnectionError, TimeoutError, OSError) as e:
+                # D2: обрыв при чтении целиком (HTML/JS/CSS) даёт http.client.IncompleteRead — тоже повторяем
+                except (URLError, socket.timeout, ConnectionError, TimeoutError, OSError, HTTPException) as e:
                     last = str(getattr(e, "reason", e))
                     all_404 = False
                     time.sleep(3 * (attempt + 1))
