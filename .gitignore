@@ -7,3 +7,4 @@ app/*/arknights_offline/
 reports/*/.coverage
 reports/*/.coverage.*
 ~$*
+_archive_check/
