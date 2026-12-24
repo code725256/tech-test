@@ -10,6 +10,7 @@
 """
 import contextlib
 import importlib.util
+import inspect
 import io
 import os
 import socket
@@ -126,11 +127,32 @@ def update(mod, mirror, site, *extra):
                          "--assets", site.assets_url, "--rate", "1000"] + list(extra))
 
 
+class ServeState:
+    """Адаптер для новой версии: make_handler(root, fetcher, app, ru, sync, extra) берёт из app
+    только fill (докачивать ли) и gone (что уже признано отсутствующим). Так их задаёт и serve."""
+
+    def __init__(self, fill):
+        self.fill = fill
+        self.gone = set()
+
+
+def make_handler(mod, root, fetcher, fill):
+    """Обработчик serve для любой версии. Старая: make_handler(root, fetcher, fill).
+    Новая: make_handler(root, fetcher, app, ru, sync, extra) — как в serve_once: русский режим
+    и общий прогресс выключены, докачанное складывается в отдельную папку extra (как user_data\\extra)."""
+    params = list(inspect.signature(mod.make_handler).parameters)
+    if params[:3] == ["root", "fetcher", "fill"]:
+        return mod.make_handler(root, fetcher, fill)
+    extra = root.rstrip("\\/") + "_extra"
+    os.makedirs(extra, exist_ok=True)
+    return mod.make_handler(root, fetcher, ServeState(fill), None, None, extra)
+
+
 @contextlib.contextmanager
 def serving(mod, root, site, fill=True):
     """Локальный сервер приложения (команда serve) в отдельном потоке."""
     fetcher = mod.Fetcher(site.site_url, site.assets_url, 8)
-    handler = mod.make_handler(os.path.abspath(str(root)), fetcher, fill)
+    handler = make_handler(mod, os.path.abspath(str(root)), fetcher, fill)
     port = free_port(8100, taken=site.ports)
     httpd = ThreadingHTTPServer(("127.0.0.1", port), handler)
     httpd.daemon_threads = True

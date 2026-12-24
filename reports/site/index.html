@@ -27,24 +27,24 @@ ul.checks{margin:6px 0;padding-left:18px}ul.checks li{margin:1px 0}
 <td>пройдено 16 из 16</td>
 </tr>
 <tr><td>Старые тесты TC-01…TC-21 на новой версии</td>
-<td>пройдено 12 из 21 (из них несовместимы с интерфейсом: 5)</td>
-<td>пройдено 16 из 21 (из них несовместимы с интерфейсом: 5)</td>
+<td>пройдено 15 из 21 (из них несовместимы с интерфейсом: 0)</td>
+<td>пройдено 21 из 21 (из них несовместимы с интерфейсом: 0)</td>
 </tr></table>
 <p class="small">Сверка выборки после прогона: проверено файлов, к копиям которых прикасались тесты, — 5; изменилось в site_sample — 0.</p>
 <h2>Дефекты D1–D6 в текущей версии</h2><table><tr><th>Дефект</th><th>Суть (этап 2)</th><th>Тесты</th><th>current</th><th>current_fixed</th></tr>
 <tr><td><b>D1</b></td><td>Оборванный файл неизвестного размера сохраняется как целый</td><td>TC-10, TC-35</td><td><span class="b bad">есть</span><br><span class='small'>TC-10: не пройден; TC-35: не пройден</span></td><td><span class="b ok">нет</span><br><span class='small'>TC-10: пройден; TC-35: пройден</span></td></tr>
 <tr><td><b>D2</b></td><td>Обрыв HTML/JS/CSS без повторной попытки</td><td>TC-11</td><td><span class="b bad">есть</span><br><span class='small'>TC-11: не пройден</span></td><td><span class="b ok">нет</span><br><span class='small'>TC-11: пройден</span></td></tr>
-<tr><td><b>D3</b></td><td>serve без сети: запрос отсутствующего файла висит больше минуты</td><td>TC-19, TC-36</td><td><span class="b bad">есть</span><br><span class='small'>TC-19: несовместим; TC-36: не пройден</span></td><td><span class="b ok">нет</span><br><span class='small'>TC-19: несовместим; TC-36: пройден</span></td></tr>
+<tr><td><b>D3</b></td><td>serve без сети: запрос отсутствующего файла висит больше минуты</td><td>TC-19, TC-36</td><td><span class="b bad">есть</span><br><span class='small'>TC-19: не пройден; TC-36: не пройден</span></td><td><span class="b ok">нет</span><br><span class='small'>TC-19: пройден; TC-36: пройден</span></td></tr>
 <tr><td><b>D4</b></td><td>После успешного запуска остаётся старый errors.txt</td><td>TC-21</td><td><span class="b bad">есть</span><br><span class='small'>TC-21: не пройден</span></td><td><span class="b ok">нет</span><br><span class='small'>TC-21: пройден</span></td></tr>
 <tr><td><b>D5</b></td><td>Первый запуск без сети: traceback и ложное «сайт изменился» (гипотеза H1 подтверждена)</td><td>TC-13</td><td><span class="b bad">есть</span><br><span class='small'>TC-13: не пройден</span></td><td><span class="b ok">нет</span><br><span class='small'>TC-13: пройден</span></td></tr>
-<tr><td><b>D6</b></td><td>serve после сбоя сети считает файл отсутствующим до перезапуска (гипотеза H2 подтверждена)</td><td>TC-20, TC-37</td><td><span class="b bad">есть</span><br><span class='small'>TC-20: несовместим; TC-37: не пройден</span></td><td><span class="b ok">нет</span><br><span class='small'>TC-20: несовместим; TC-37: пройден</span></td></tr>
+<tr><td><b>D6</b></td><td>serve после сбоя сети считает файл отсутствующим до перезапуска (гипотеза H2 подтверждена)</td><td>TC-20, TC-37</td><td><span class="b bad">есть</span><br><span class='small'>TC-20: не пройден; TC-37: не пройден</span></td><td><span class="b ok">нет</span><br><span class='small'>TC-20: пройден; TC-37: пройден</span></td></tr>
 </table>
 <h2>Старые тесты TC-01…TC-21 на новой версии</h2><p class="small">Тексты тестов не менялись. Новая версия берёт папку данных из настроек, поэтому для неё тест получает временную user_data и папку данных, а поиск данных по дискам запрещён. Несовместимые тесты перечислены и не подгонялись.</p>
 <table><tr><th>TC</th><th>Название</th><th>current</th><th>current_fixed</th><th>Примечание</th></tr>
 <tr><td>TC-01</td><td>Полная загрузка сайта</td><td><span class="b ok">пройден</span></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
 <tr><td>TC-02</td><td>Повторный запуск без лишних загрузок</td><td><span class="b ok">пройден</span></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
 <tr><td>TC-03</td><td>Обновление только изменённой главы</td><td><span class="b ok">пройден</span></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
-<tr><td>TC-04</td><td>Чтение копии через локальный сервер</td><td><span class="b bad">не пройден</span></td><td><span class="b bad">не пройден</span></td><td class='small'>несовместим: harness.serving вызывает make_handler(root, fetcher, fill); в новой версии make_handler(root, fetcher, app, ru, sync, extra)</td></tr>
+<tr><td>TC-04</td><td>Чтение копии через локальный сервер</td><td><span class="b ok">пройден</span></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
 <tr><td>TC-05</td><td>Файл отсутствует на сайте (404)</td><td><span class="b ok">пройден</span></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
 <tr><td>TC-06</td><td>Временная ошибка 500 (2 раза)</td><td><span class="b ok">пройден</span></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
 <tr><td>TC-07</td><td>Постоянная ошибка 500</td><td><span class="b ok">пройден</span></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
@@ -56,11 +56,11 @@ ul.checks{margin:6px 0;padding-left:18px}ul.checks li{margin:1px 0}
 <tr><td>TC-13</td><td>Нет сети при первом запуске (гипотеза H1)</td><td><span class="b bad">не пройден</span><div class='small'>программа завершилась исключением OSError(&#x27;не нашёл js/versions.js на странице — сайт изменился, скрипт нужно обновить&#x27;) — в консоли был бы traceback</div></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
 <tr><td>TC-14</td><td>Нет сети при обновлении</td><td><span class="b ok">пройден</span></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
 <tr><td>TC-15</td><td>Повреждённый state.json</td><td><span class="b ok">пройден</span></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
-<tr><td>TC-16</td><td>Выход за пределы папки через serve</td><td><span class="b bad">не пройден</span></td><td><span class="b bad">не пройден</span></td><td class='small'>несовместим: то же: serving</td></tr>
+<tr><td>TC-16</td><td>Выход за пределы папки через serve</td><td><span class="b ok">пройден</span></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
 <tr><td>TC-17</td><td>Выход за пределы папки через список файлов</td><td><span class="b ok">пройден</span></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
-<tr><td>TC-18</td><td>Неверный заголовок Range</td><td><span class="b bad">не пройден</span></td><td><span class="b bad">не пройден</span></td><td class='small'>несовместим: то же: serving</td></tr>
-<tr><td>TC-19</td><td>serve без сети: время ответа</td><td><span class="b bad">не пройден</span></td><td><span class="b bad">не пройден</span></td><td class='small'>несовместим: то же: serving (D3 проверен заново в браузере: TC-36)</td></tr>
-<tr><td>TC-20</td><td>serve: докачка после восстановления сети (гипотеза H2)</td><td><span class="b bad">не пройден</span></td><td><span class="b bad">не пройден</span></td><td class='small'>несовместим: то же: serving (D6 проверен заново в браузере: TC-37)</td></tr>
+<tr><td>TC-18</td><td>Неверный заголовок Range</td><td><span class="b ok">пройден</span></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
+<tr><td>TC-19</td><td>serve без сети: время ответа</td><td><span class="b bad">не пройден</span><div class='small'>ответ занял бы 68.1 с (реально 8.09 с + виртуальные паузы 60.0 с)</div></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
+<tr><td>TC-20</td><td>serve: докачка после восстановления сети (гипотеза H2)</td><td><span class="b bad">не пройден</span><div class='small'>после восстановления сети файл всё ещё считается отсутствующим (код 404)</div></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
 <tr><td>TC-21</td><td>Устаревший errors.txt после успешного запуска</td><td><span class="b bad">не пройден</span><div class='small'>errors.txt остался от прошлого запуска</div></td><td><span class="b ok">пройден</span></td><td class='small'></td></tr>
 </table>
 <h2>Браузерные тесты TC-22…TC-37</h2>
@@ -104,6 +104,7 @@ ul.checks{margin:6px 0;padding-left:18px}ul.checks li{margin:1px 0}
 <tr class='k-test'><td>ошибка теста</td><td>Т3</td><td>TC-31, TC-33, TC-34</td><td>В списке слов для «понятного сообщения» не было русских формулировок сайта («нет в файлах», «страницы здесь нет», «офлайн»). Сообщения на экране были, тест их не узнавал.</td></tr>
 <tr class='k-test'><td>ошибка теста</td><td>Т4</td><td>TC-36</td><td>Первый вариант открывал главную, где ~90 файлов не попали в выборку; с докачкой без сети каждый из них тоже ждал ~76 с, и Edge упирался в 6 соединений на сервер — замер показывал больше 120 с. Тест перенесён на страницу главы, где отсутствует только проверяемая картинка.</td></tr>
 <tr class='k-test'><td>ошибка теста</td><td>Т5</td><td>TC-22…TC-37</td><td>Разбор ошибок загрузки уточнён: 404 на файл, которого нет в списках самого сайта, отнесён к поведению сайта (С1), а не к программе. Программе засчитываются только файлы, которые есть в списках сайта, но не отдаются, и прочие ошибки.</td></tr>
+<tr class='k-test'><td>ошибка теста</td><td>Т6</td><td>TC-04, 16, 18, 19, 20</td><td>На этапе 4 эти старые тесты не подключались к новой версии: у make_handler другие параметры. На этапе 5 в harness добавлен адаптер (ServeState с fill и gone, отдельная папка extra, ru и sync выключены, как в serve_once). Проверки не менялись. Результат: current — TC-19 (D3) и TC-20 (D6) не пройдены, остальные пройдены; current_fixed — все пять пройдены.</td></tr>
 <tr class='k-note'><td>наблюдение</td><td>Н1</td><td>разведка</td><td>Режим «Зеркало» (ru-overlay.js) показывает новому устройству экран другого, если тот был активен меньше 15 с назад. Браузер, открытый сразу после закрытия другого, попадает на чужую страницу. Это задуманная функция, не сбой; в тестах у каждого теста своя user_data.</td></tr>
 <tr class='k-note'><td>наблюдение</td><td>Н2</td><td>TC-36 (первый вариант)</td><td>Следствие D3 для читателя: при включённой докачке без сети недостающие файлы держат соединения браузера, и остальная страница грузится медленно.</td></tr>
 <tr class='k-note'><td>наблюдение</td><td>Н3</td><td>разведка</td><td>Относительный путь в --data считается от папки программы, а не от текущей папки. При ошибочном пути программа ищет данные по всем дискам и предлагает найденную папку. В разведке это произошло один раз: программа нашла G:\ и спросила подтверждение; ответа не было, ничего не записано (проверено).</td></tr>

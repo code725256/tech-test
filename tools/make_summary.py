@@ -62,9 +62,16 @@ def coverage(version):
     if not os.path.exists(path):
         return None
     with open(path, encoding="utf-8") as f:
-        t = json.load(f)["totals"]
-    return {"statements": t["num_statements"], "covered": t["covered_lines"], "missing": t["missing_lines"],
-            "percent": round(t["percent_covered"], 1)}
+        data = json.load(f)
+    t = data["totals"]
+    out = {"statements": t["num_statements"], "covered": t["covered_lines"], "missing": t["missing_lines"],
+           "percent": round(t["percent_covered"], 1)}
+    for name, info in data.get("files", {}).items():
+        if name.replace("\\", "/").endswith("/arkoffline.py"):
+            ft = info["summary"]
+            out["arkoffline_py"] = {"statements": ft["num_statements"], "covered": ft["covered_lines"],
+                                    "percent": round(ft["percent_covered"], 1)}
+    return out
 
 
 def d3_timing():
@@ -79,48 +86,156 @@ def d3_timing():
     return {v: {"runs": xs, "mean": round(sum(xs) / len(xs), 2)} for v, xs in out.items()}
 
 
+OLD_VERSIONS = ("v1", "v2", "current", "current_fixed")
+NEW_VERSIONS = ("current", "current_fixed")
+
+
+def site_results(version):
+    """Браузерные тесты: reports/site/<версия>/TC-xx.json."""
+    d = os.path.join(REPORTS, "site", version)
+    out = {}
+    if not os.path.isdir(d):
+        return out
+    for name in sorted(os.listdir(d)):
+        if name.startswith("TC-") and name.endswith(".json"):
+            with open(os.path.join(d, name), encoding="utf-8") as f:
+                r = json.load(f)
+            out[r["tc"]] = r
+    return out
+
+
+def note_number(r, pattern):
+    for n in (r or {}).get("notes", []):
+        m = re.search(pattern, n)
+        if m:
+            return m
+    return None
+
+
+def count(results, ids, na=()):
+    rs = [results.get(t, {}).get("result", "not run") for t in ids]
+    n_na = sum(1 for t in ids if t in na)
+    passed = rs.count("passed")
+    failed = rs.count("failed") + rs.count("error")
+    applicable = len(ids) - n_na
+    return {"total": len(ids), "passed": passed, "failed": failed - 0, "not_applicable": n_na,
+            "not_run": rs.count("not run"),
+            "pass_rate_percent": round(100.0 * passed / applicable, 1) if applicable else 0}
+
+
 def main():
-    res = {v: junit_results(v) for v in ("v1", "v2")}
+    sys.path.insert(0, os.path.join(ROOT, "tests_site"))
+    import catalog_site as CS
+    res = {v: junit_results(v) for v in OLD_VERSIONS}
+    na = set(CS.INCOMPATIBLE)
     cases = []
     for tid, (req, kind, title, defect) in CASES.items():
-        cases.append({"id": tid, "title": title, "kind": kind, "requirement": req, "defect": defect,
-                      "v1": res["v1"][0].get(tid, {"result": "not run"}),
-                      "v2": res["v2"][0].get(tid, {"result": "not run"})})
+        row = {"id": tid, "title": title, "kind": kind, "requirement": req, "defect": defect}
+        for v in OLD_VERSIONS:
+            r = res[v][0].get(tid, {"result": "not run"})
+            if v in NEW_VERSIONS and tid in na:
+                r = dict(r, result="not applicable", reason=CS.INCOMPATIBLE[tid])
+            row[v] = r
+        cases.append(row)
     totals = {}
-    for v in ("v1", "v2"):
+    for v in OLD_VERSIONS:
         if not res[v][0]:
-            totals[v] = None  # версия не запускалась
+            totals[v] = None
             continue
-        rs = [c[v]["result"] for c in cases]
-        totals[v] = {"run_at": res[v][1], "total": len(rs), "passed": rs.count("passed"),
-                     "failed": rs.count("failed") + rs.count("error"),
-                     "pass_rate_percent": round(100.0 * rs.count("passed") / len(rs), 1) if rs else 0,
-                     "code_coverage": coverage(v)}
-    cases_by_id = {c["id"]: c for c in cases}
+        rr = {c["id"]: c[v] for c in cases}
+        t = count(rr, list(CASES), na if v in NEW_VERSIONS else ())
+        t.update(run_at=res[v][1], code_coverage=coverage(v))
+        totals[v] = t
+    site = {v: site_results(v) for v in NEW_VERSIONS}
+    site_cases = []
+    for tid, (req, kind, title, defect) in CS.CASES.items():
+        row = {"id": tid, "title": title, "kind": kind, "requirement": req}
+        for v in NEW_VERSIONS:
+            r = site[v].get(tid)
+            row[v] = {"result": r["outcome"], "seconds": r["seconds"],
+                      "failed_checks": [c["name"] for c in r["checks"] if not c["ok"]],
+                      "external_requests": len(r["external"])} if r else {"result": "not run"}
+        site_cases.append(row)
+    site_totals = {}
+    for v in NEW_VERSIONS:
+        if not site[v]:
+            site_totals[v] = None
+            continue
+        rr = {c["id"]: c[v] for c in site_cases}
+        t = count(rr, list(CS.CASES))
+        t["external_requests"] = sum(len(r["external"]) for r in site[v].values())
+        site_totals[v] = t
+    # дефекты: есть ли в каждой версии (по тестам-свидетельствам)
+    old_by = {c["id"]: c for c in cases}
+    site_by = {c["id"]: c for c in site_cases}
+    defects = {}
+    for k, d in DEFECTS.items():
+        ev = CS.DEFECT_EVIDENCE.get(k, [d["tc"]])
+        row = dict(d, evidence=ev)
+        for v in OLD_VERSIONS:
+            outs = []
+            for t in ev:
+                src = site_by.get(t) if t in CS.CASES else old_by.get(t)
+                if src is None or v not in src:
+                    continue
+                outs.append(src[v]["result"])
+            outs = [o for o in outs if o in ("passed", "failed", "error")]
+            row[v] = ("present" if any(o != "passed" for o in outs) else "absent") if outs else "not run"
+        defects[k] = row
+    # реальное время D3 и размер файла D1 в браузере (из логов тестов)
+    d3_site, d1_site = {}, {}
+    for v in NEW_VERSIONS:
+        m = note_number(site[v].get("TC-36"), r"404 за ([\d.]+) с")
+        if m:
+            d3_site[v] = float(m.group(1))
+        m = note_number(site[v].get("TC-35"), r"повторный запрос: (\d+), (\d+) из (\d+) байт")
+        if m:
+            d1_site[v] = {"code": int(m.group(1)), "bytes": int(m.group(2)), "of": int(m.group(3))}
+    sample = None
+    sp = os.path.join(ROOT, "site_sample", "_state", "sample.json")
+    if os.path.exists(sp):
+        with open(sp, encoding="utf-8") as f:
+            sample = json.load(f)
+    elif os.path.exists(os.path.join(REPORTS, "summary.json")):
+        with open(os.path.join(REPORTS, "summary.json"), encoding="utf-8") as f:
+            sample = json.load(f).get("site_sample")  # в архиве выборки нет: берём прежние сведения
     covered_reqs = sorted({c["requirement"] for c in cases}, key=lambda r: int(r[1:]))
     summary = {
-        "note": "Результаты из reports/<версия>/junit.xml и coverage.json. time_real_s — реальное время теста.",
+        "note": "Результаты из reports/<версия>/junit.xml, coverage.json и reports/site/<версия>/TC-xx.json. "
+                "Версии не складываются. time_real_s и seconds — реальное время.",
         "requirements": REQUIREMENTS,
+        "requirements_site": CS.REQUIREMENTS,
         "requirements_covered": {"covered": len(covered_reqs), "total": len(REQUIREMENTS),
                                  "percent": round(100.0 * len(covered_reqs) / len(REQUIREMENTS), 1)},
         "totals": totals,
         "cases": cases,
-        "defects": {k: dict(v, v1=cases_by_id[v["tc"]]["v1"]["result"], v2=cases_by_id[v["tc"]]["v2"]["result"])
-                    for k, v in DEFECTS.items()},
+        "site_totals": site_totals,
+        "site_cases": site_cases,
+        "defects": defects,
+        "findings": [{"kind": k, "id": n, "where": w, "text": t} for k, n, w, t in CS.FINDINGS],
         "observations": OBSERVATIONS,
         "d3_timing_real_seconds": d3_timing(),
+        "d3_site_real_seconds": d3_site,
+        "d1_site_refill": d1_site,
+        "site_sample": sample,
     }
     out = os.path.join(REPORTS, "summary.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
-    for v in ("v1", "v2"):
+    for v in OLD_VERSIONS:
         t = totals[v]
         if t is None:
-            print("%s: не запускалась" % v)
+            print("%s: TC-01…TC-21 не запускались" % v)
             continue
-        print("%s: пройдено %d из %d (%.1f%%), покрытие кода %s" % (
-            v, t["passed"], t["total"], t["pass_rate_percent"],
+        print("%s: TC-01…TC-21 пройдено %d из %d, упало %d, не применимо %d; покрытие %s" % (
+            v, t["passed"], t["total"], t["failed"], t["not_applicable"],
             "%.1f%%" % t["code_coverage"]["percent"] if t["code_coverage"] else "нет данных"))
+    for v in NEW_VERSIONS:
+        t = site_totals[v]
+        if t:
+            print("%s: TC-22…TC-37 пройдено %d из %d, упало %d, запросов наружу %d" % (
+                v, t["passed"], t["total"], t["failed"], t["external_requests"]))
+    print("D3 в браузере (реальное время):", d3_site, "· D1 при докачке:", d1_site)
     print("Записано:", out)
 
 

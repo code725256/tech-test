@@ -1,5 +1,5 @@
 {
-  "note": "Результаты из reports/<версия>/junit.xml и coverage.json. time_real_s — реальное время теста.",
+  "note": "Результаты из reports/<версия>/junit.xml, coverage.json и reports/site/<версия>/TC-xx.json. Версии не складываются. time_real_s и seconds — реальное время.",
   "requirements": {
     "R1": "Первый запуск update скачивает все файлы сайта без ошибок.",
     "R2": "Повторный запуск не скачивает заново неизменённые файлы содержимого.",
@@ -17,6 +17,14 @@
     "R14": "serve без сети отвечает на отсутствующий файл быстро (до 5 с) и после восстановления сети снова пробует докачать.",
     "R15": "errors.txt отражает только последний запуск."
   },
+  "requirements_site": {
+    "R9": "Оборванный файл не сохраняется как целый.",
+    "R14": "serve без сети отвечает на отсутствующий файл быстро (до 5 с) и после восстановления сети снова пробует докачать.",
+    "R16": "Главная, история, переход между главами, картинки, комикс, страница оператора и поиск работают из копии: без ошибок загрузки (кроме файлов, не попавших в выборку) и без запросов наружу.",
+    "R17": "Отсутствующая картинка или звук не останавливают чтение истории.",
+    "R18": "Нет файла истории, повреждён JSON или адрес не существует: страница не пустая, не зависает и показывает понятное сообщение.",
+    "R19": "Программа выключена во время чтения: страница не зависает и сообщает, что связи нет."
+  },
   "requirements_covered": {
     "covered": 15,
     "total": 15,
@@ -24,29 +32,83 @@
   },
   "totals": {
     "v1": {
-      "run_at": "2026-12-25T02:59:45.582197+05:00",
       "total": 21,
       "passed": 15,
       "failed": 6,
+      "not_applicable": 0,
+      "not_run": 0,
       "pass_rate_percent": 71.4,
+      "run_at": "2026-12-25T03:29:01.001470+05:00",
       "code_coverage": {
         "statements": 597,
         "covered": 506,
         "missing": 91,
-        "percent": 84.8
+        "percent": 84.8,
+        "arkoffline_py": {
+          "statements": 597,
+          "covered": 506,
+          "percent": 84.8
+        }
       }
     },
     "v2": {
-      "run_at": "2026-12-25T03:00:34.053879+05:00",
       "total": 21,
       "passed": 21,
       "failed": 0,
+      "not_applicable": 0,
+      "not_run": 0,
       "pass_rate_percent": 100.0,
+      "run_at": "2026-12-25T03:29:49.243663+05:00",
       "code_coverage": {
         "statements": 614,
         "covered": 522,
         "missing": 92,
-        "percent": 85.0
+        "percent": 85.0,
+        "arkoffline_py": {
+          "statements": 614,
+          "covered": 522,
+          "percent": 85.0
+        }
+      }
+    },
+    "current": {
+      "total": 21,
+      "passed": 15,
+      "failed": 6,
+      "not_applicable": 0,
+      "not_run": 0,
+      "pass_rate_percent": 71.4,
+      "run_at": "2026-12-25T03:30:25.437343+05:00",
+      "code_coverage": {
+        "statements": 2259,
+        "covered": 773,
+        "missing": 1486,
+        "percent": 34.2,
+        "arkoffline_py": {
+          "statements": 1819,
+          "covered": 690,
+          "percent": 37.9
+        }
+      }
+    },
+    "current_fixed": {
+      "total": 21,
+      "passed": 21,
+      "failed": 0,
+      "not_applicable": 0,
+      "not_run": 0,
+      "pass_rate_percent": 100.0,
+      "run_at": "2026-12-25T03:31:14.603409+05:00",
+      "code_coverage": {
+        "statements": 2276,
+        "covered": 789,
+        "missing": 1487,
+        "percent": 34.7,
+        "arkoffline_py": {
+          "statements": 1836,
+          "covered": 706,
+          "percent": 38.5
+        }
       }
     }
   },
@@ -59,12 +121,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.388,
+        "time_real_s": 0.328,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.408,
+        "time_real_s": 0.394,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 0.428,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.367,
         "message": ""
       }
     },
@@ -76,12 +148,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.243,
+        "time_real_s": 0.2,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.184,
+        "time_real_s": 0.232,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 0.244,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.244,
         "message": ""
       }
     },
@@ -93,12 +175,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.274,
+        "time_real_s": 0.215,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.276,
+        "time_real_s": 0.264,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 0.309,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.233,
         "message": ""
       }
     },
@@ -110,12 +202,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.292,
+        "time_real_s": 0.216,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.244,
+        "time_real_s": 0.277,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 0.282,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.294,
         "message": ""
       }
     },
@@ -127,12 +229,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.213,
+        "time_real_s": 0.215,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.216,
+        "time_real_s": 0.217,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 0.23,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.232,
         "message": ""
       }
     },
@@ -144,12 +256,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.213,
+        "time_real_s": 0.216,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.169,
+        "time_real_s": 0.154,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 0.229,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.232,
         "message": ""
       }
     },
@@ -161,12 +283,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.213,
+        "time_real_s": 0.233,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.231,
+        "time_real_s": 0.171,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 0.232,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.232,
         "message": ""
       }
     },
@@ -178,12 +310,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.231,
+        "time_real_s": 0.185,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.244,
+        "time_real_s": 0.184,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 0.2,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.263,
         "message": ""
       }
     },
@@ -195,12 +337,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 1.161,
+        "time_real_s": 1.162,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 1.172,
+        "time_real_s": 1.162,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 1.176,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 1.164,
         "message": ""
       }
     },
@@ -212,12 +364,22 @@
       "defect": "D1",
       "v1": {
         "result": "failed",
-        "time_real_s": 0.184,
+        "time_real_s": 0.166,
         "message": "сохранён оборванный файл: 261 байт из 522"
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.154,
+        "time_real_s": 0.219,
+        "message": ""
+      },
+      "current": {
+        "result": "failed",
+        "time_real_s": 0.168,
+        "message": "сохранён оборванный файл: 261 байт из 522"
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.232,
         "message": ""
       }
     },
@@ -229,12 +391,22 @@
       "defect": "D2",
       "v1": {
         "result": "failed",
-        "time_real_s": 0.213,
+        "time_real_s": 0.139,
         "message": "вывод программы: Готово за 0 мин 0 с. Ошибок: 1, отсутствует на сайте: 0 (список в _state/errors.txt; просто запустите update ещё раз)"
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.229,
+        "time_real_s": 0.218,
+        "message": ""
+      },
+      "current": {
+        "result": "failed",
+        "time_real_s": 0.219,
+        "message": "вывод программы: Готово за 0 мин 0 с. Ошибок: 1, отсутствует на сайте: 0 (список в _state/errors.txt; просто запустите update ещё раз)"
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.216,
         "message": ""
       }
     },
@@ -246,12 +418,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.168,
+        "time_real_s": 0.216,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.154,
+        "time_real_s": 0.17,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 0.231,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.216,
         "message": ""
       }
     },
@@ -263,12 +445,22 @@
       "defect": "D5",
       "v1": {
         "result": "failed",
-        "time_real_s": 8.219,
+        "time_real_s": 8.217,
         "message": "программа завершилась исключением OSError('не нашёл js/versions.js на странице — сайт изменился, скрипт нужно обновить') — в консоли был бы traceback"
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 8.222,
+        "time_real_s": 8.213,
+        "message": ""
+      },
+      "current": {
+        "result": "failed",
+        "time_real_s": 8.241,
+        "message": "программа завершилась исключением OSError('не нашёл js/versions.js на странице — сайт изменился, скрипт нужно обновить') — в консоли был бы traceback"
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 8.236,
         "message": ""
       }
     },
@@ -280,12 +472,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 16.388,
+        "time_real_s": 16.402,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 16.362,
+        "time_real_s": 16.402,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 16.498,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 16.468,
         "message": ""
       }
     },
@@ -297,12 +499,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.435,
+        "time_real_s": 0.358,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.375,
+        "time_real_s": 0.403,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 0.423,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.381,
         "message": ""
       }
     },
@@ -319,7 +531,17 @@
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.23,
+        "time_real_s": 0.277,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 0.295,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.294,
         "message": ""
       }
     },
@@ -331,12 +553,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.217,
+        "time_real_s": 0.23,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.216,
+        "time_real_s": 0.217,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 0.233,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.231,
         "message": ""
       }
     },
@@ -348,12 +580,22 @@
       "defect": null,
       "v1": {
         "result": "passed",
-        "time_real_s": 0.278,
+        "time_real_s": 0.28,
         "message": ""
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.278,
+        "time_real_s": 0.28,
+        "message": ""
+      },
+      "current": {
+        "result": "passed",
+        "time_real_s": 0.231,
+        "message": ""
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.233,
         "message": ""
       }
     },
@@ -365,12 +607,22 @@
       "defect": "D3",
       "v1": {
         "result": "failed",
-        "time_real_s": 8.317,
-        "message": "ответ занял бы 68.1 с (реально 8.06 с + виртуальные паузы 60.0 с)"
+        "time_real_s": 8.352,
+        "message": "ответ занял бы 68.1 с (реально 8.08 с + виртуальные паузы 60.0 с)"
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 2.217,
+        "time_real_s": 2.272,
+        "message": ""
+      },
+      "current": {
+        "result": "failed",
+        "time_real_s": 8.276,
+        "message": "ответ занял бы 68.1 с (реально 8.09 с + виртуальные паузы 60.0 с)"
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 2.225,
         "message": ""
       }
     },
@@ -382,12 +634,22 @@
       "defect": "D6",
       "v1": {
         "result": "failed",
-        "time_real_s": 8.453,
+        "time_real_s": 8.481,
         "message": "после восстановления сети файл всё ещё считается отсутствующим (код 404)"
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 2.355,
+        "time_real_s": 2.424,
+        "message": ""
+      },
+      "current": {
+        "result": "failed",
+        "time_real_s": 8.511,
+        "message": "после восстановления сети файл всё ещё считается отсутствующим (код 404)"
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 2.381,
         "message": ""
       }
     },
@@ -399,13 +661,339 @@
       "defect": "D4",
       "v1": {
         "result": "failed",
-        "time_real_s": 0.187,
+        "time_real_s": 0.181,
         "message": "errors.txt остался от прошлого запуска"
       },
       "v2": {
         "result": "passed",
-        "time_real_s": 0.248,
+        "time_real_s": 0.203,
         "message": ""
+      },
+      "current": {
+        "result": "failed",
+        "time_real_s": 0.202,
+        "message": "errors.txt остался от прошлого запуска"
+      },
+      "current_fixed": {
+        "result": "passed",
+        "time_real_s": 0.263,
+        "message": ""
+      }
+    }
+  ],
+  "site_totals": {
+    "current": {
+      "total": 16,
+      "passed": 13,
+      "failed": 3,
+      "not_applicable": 0,
+      "not_run": 0,
+      "pass_rate_percent": 81.2,
+      "external_requests": 0
+    },
+    "current_fixed": {
+      "total": 16,
+      "passed": 16,
+      "failed": 0,
+      "not_applicable": 0,
+      "not_run": 0,
+      "pass_rate_percent": 100.0,
+      "external_requests": 0
+    }
+  },
+  "site_cases": [
+    {
+      "id": "TC-22",
+      "title": "Главная страница",
+      "kind": "позитивный",
+      "requirement": "R16",
+      "current": {
+        "result": "passed",
+        "seconds": 4.72,
+        "failed_checks": [],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 4.98,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-23",
+      "title": "Открытие истории",
+      "kind": "позитивный",
+      "requirement": "R16",
+      "current": {
+        "result": "passed",
+        "seconds": 5.69,
+        "failed_checks": [],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 5.48,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-24",
+      "title": "Переход к следующей главе",
+      "kind": "позитивный",
+      "requirement": "R16",
+      "current": {
+        "result": "passed",
+        "seconds": 7.19,
+        "failed_checks": [],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 7.17,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-25",
+      "title": "Картинки истории",
+      "kind": "позитивный",
+      "requirement": "R16",
+      "current": {
+        "result": "passed",
+        "seconds": 12.3,
+        "failed_checks": [],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 12.33,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-26",
+      "title": "Комикс: страница и листание",
+      "kind": "позитивный",
+      "requirement": "R16",
+      "current": {
+        "result": "passed",
+        "seconds": 4.53,
+        "failed_checks": [],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 4.5,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-27",
+      "title": "Страница оператора",
+      "kind": "позитивный",
+      "requirement": "R16",
+      "current": {
+        "result": "passed",
+        "seconds": 4.09,
+        "failed_checks": [],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 4.11,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-28",
+      "title": "Поиск",
+      "kind": "позитивный",
+      "requirement": "R16",
+      "current": {
+        "result": "passed",
+        "seconds": 8.2,
+        "failed_checks": [],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 8.17,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-29",
+      "title": "Нет картинки фона",
+      "kind": "негативный",
+      "requirement": "R17",
+      "current": {
+        "result": "passed",
+        "seconds": 13.44,
+        "failed_checks": [],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 13.41,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-30",
+      "title": "Нет музыки",
+      "kind": "негативный",
+      "requirement": "R17",
+      "current": {
+        "result": "passed",
+        "seconds": 13.62,
+        "failed_checks": [],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 13.55,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-31",
+      "title": "Нет файла истории",
+      "kind": "негативный",
+      "requirement": "R18",
+      "current": {
+        "result": "passed",
+        "seconds": 5.88,
+        "failed_checks": [],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 5.84,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-32",
+      "title": "Повреждённый JSON каталога",
+      "kind": "негативный",
+      "requirement": "R18",
+      "current": {
+        "result": "passed",
+        "seconds": 5.83,
+        "failed_checks": [],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 6.03,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-33",
+      "title": "Несуществующий адрес",
+      "kind": "негативный",
+      "requirement": "R18",
+      "current": {
+        "result": "passed",
+        "seconds": 4.12,
+        "failed_checks": [],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 4.25,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-34",
+      "title": "Программа выключена во время чтения",
+      "kind": "негативный",
+      "requirement": "R19",
+      "current": {
+        "result": "passed",
+        "seconds": 9.62,
+        "failed_checks": [],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 9.64,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-35",
+      "title": "Обрыв при докачке картинки",
+      "kind": "негативный",
+      "requirement": "R9",
+      "current": {
+        "result": "failed",
+        "seconds": 15.16,
+        "failed_checks": [
+          "повторный запрос отдаёт целую картинку"
+        ],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 15.2,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-36",
+      "title": "Докачка без сети: скорость ответа",
+      "kind": "негативный",
+      "requirement": "R14",
+      "current": {
+        "result": "failed",
+        "seconds": 79.41,
+        "failed_checks": [
+          "ответ не дольше 5 с"
+        ],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 7.11,
+        "failed_checks": [],
+        "external_requests": 0
+      }
+    },
+    {
+      "id": "TC-37",
+      "title": "Докачка после восстановления сети",
+      "kind": "негативный",
+      "requirement": "R14",
+      "current": {
+        "result": "failed",
+        "seconds": 81.06,
+        "failed_checks": [
+          "после восстановления картинка докачана"
+        ],
+        "external_requests": 0
+      },
+      "current_fixed": {
+        "result": "passed",
+        "seconds": 8.64,
+        "failed_checks": [],
+        "external_requests": 0
       }
     }
   ],
@@ -416,8 +1004,14 @@
       "tc": "TC-10",
       "where": "app/v1/arkoffline.py:258",
       "cause": "размер проверяется только если он известен заранее (size); Content-Length ответа не сверяется, а HTTPResponse.read(n) при обрыве молча возвращает b''. Файл отмечается в state.json как скачанный и следующим запуском не исправляется.",
-      "v1": "failed",
-      "v2": "passed"
+      "evidence": [
+        "TC-10",
+        "TC-35"
+      ],
+      "v1": "present",
+      "v2": "absent",
+      "current": "present",
+      "current_fixed": "absent"
     },
     "D2": {
       "title": "Обрыв HTML/JS/CSS без повторной попытки",
@@ -425,8 +1019,13 @@
       "tc": "TC-11",
       "where": "app/v1/arkoffline.py:231",
       "cause": "res.read() (строка 244) при обрыве бросает http.client.IncompleteRead — это не OSError, его нет в списке перехватываемых ошибок, файл сразу уходит в errors (строка 369).",
-      "v1": "failed",
-      "v2": "passed"
+      "evidence": [
+        "TC-11"
+      ],
+      "v1": "present",
+      "v2": "absent",
+      "current": "present",
+      "current_fixed": "absent"
     },
     "D3": {
       "title": "serve без сети: запрос отсутствующего файла висит больше минуты",
@@ -434,8 +1033,14 @@
       "tc": "TC-19",
       "where": "app/v1/arkoffline.py:592",
       "cause": "serve вызывает тот же fetch, что и update: 4 попытки на каждый из 2 хостов с паузами 3+6+9+12 с (строки 200, 230, 234) = 60 с пауз плюс время на соединения.",
-      "v1": "failed",
-      "v2": "passed"
+      "evidence": [
+        "TC-19",
+        "TC-36"
+      ],
+      "v1": "present",
+      "v2": "absent",
+      "current": "present",
+      "current_fixed": "absent"
     },
     "D4": {
       "title": "После успешного запуска остаётся старый errors.txt",
@@ -443,8 +1048,13 @@
       "tc": "TC-21",
       "where": "app/v1/arkoffline.py:401",
       "cause": "errors.txt пишется только при ошибках и никогда не удаляется.",
-      "v1": "failed",
-      "v2": "passed"
+      "evidence": [
+        "TC-21"
+      ],
+      "v1": "present",
+      "v2": "absent",
+      "current": "present",
+      "current_fixed": "absent"
     },
     "D5": {
       "title": "Первый запуск без сети: traceback и ложное «сайт изменился» (гипотеза H1 подтверждена)",
@@ -452,8 +1062,13 @@
       "tc": "TC-13",
       "where": "app/v1/arkoffline.py:439",
       "cause": "страницы не скачались, versions.js не найден, бросается IOError с текстом про изменение сайта; update() перехватывает только KeyboardInterrupt и Blocked (строки 395–398).",
-      "v1": "failed",
-      "v2": "passed"
+      "evidence": [
+        "TC-13"
+      ],
+      "v1": "present",
+      "v2": "absent",
+      "current": "present",
+      "current_fixed": "absent"
     },
     "D6": {
       "title": "serve после сбоя сети считает файл отсутствующим до перезапуска (гипотеза H2 подтверждена)",
@@ -461,10 +1076,120 @@
       "tc": "TC-20",
       "where": "app/v1/arkoffline.py:598",
       "cause": "любая ошибка сети добавляет путь в множество gone, и строка 590 больше не пытается его скачать.",
-      "v1": "failed",
-      "v2": "passed"
+      "evidence": [
+        "TC-20",
+        "TC-37"
+      ],
+      "v1": "present",
+      "v2": "absent",
+      "current": "present",
+      "current_fixed": "absent"
     }
   },
+  "findings": [
+    {
+      "kind": "program",
+      "id": "D1",
+      "where": "TC-35",
+      "text": "Обрыв при докачке: программа сохраняет половину картинки (227 225 из 454 450 байт) в user_data\\extra и отдаёт её при каждом следующем запросе. Тот же дефект D1, что в update (TC-10)."
+    },
+    {
+      "kind": "program",
+      "id": "D3",
+      "where": "TC-36",
+      "text": "Докачка включена, источника нет: отсутствующая картинка отвечает 404 только через ~76 с реального времени (4 попытки × 2 хоста с паузами 3+6+9+12 с)."
+    },
+    {
+      "kind": "program",
+      "id": "D6",
+      "where": "TC-37",
+      "text": "После сбоя сети файл навсегда попадает в список отсутствующих: когда источник снова работает, картинка всё равно 404 до перезапуска программы."
+    },
+    {
+      "kind": "program",
+      "id": "D2, D4, D5",
+      "where": "TC-11, TC-21, TC-13",
+      "text": "Команда update в новой версии не менялась: оборванный текстовый файл, старый errors.txt и traceback без сети остались (старые тесты на app\\current)."
+    },
+    {
+      "kind": "site",
+      "id": "С1",
+      "where": "TC-27",
+      "text": "Страница операторов просит портреты <id>_2.webp (например char_4215_buddy_2, char_4227_gallus_2), которых нет ни в полной копии, ни в списках файлов самого сайта (offline/en, sitecore). Адрес строит js/tools.js (uri_portrait). Программе их неоткуда взять."
+    },
+    {
+      "kind": "site",
+      "id": "С2",
+      "where": "все",
+      "text": "Сохранённые страницы подключают /cdn-cgi/challenge-platform/... (скрипт Cloudflare). Программа намеренно отвечает на /cdn-cgi/ кодом 503, поэтому в консоли на каждой странице одна ошибка 503."
+    },
+    {
+      "kind": "site",
+      "id": "С3",
+      "where": "TC-31, TC-33, TC-34",
+      "text": "Сайт сам сообщает о сбоях понятным текстом: «Этой истории нет в файлах игры», «Этой страницы здесь нет», «Не скачано, вы офлайн. Подключитесь, чтобы загрузить» с кнопками «Повторить» и «Назад»."
+    },
+    {
+      "kind": "site",
+      "id": "С4",
+      "where": "TC-22, TC-27",
+      "text": "Непрочитанные операторы скрыты как спойлеры («Здесь пока ничего нет, читай дальше»); прямой адрес оператора уводит на список. В тестах выставлена настройка читателя «показывать спойлеры»."
+    },
+    {
+      "kind": "test",
+      "id": "Т1",
+      "where": "TC-28",
+      "text": "Окно приветствия сайта перекрывало результаты поиска: кроме welcomeSeen нужен ключ setupSeen. Исправлено в настройках читателя (READER_PREFS)."
+    },
+    {
+      "kind": "test",
+      "id": "Т2",
+      "where": "TC-27",
+      "text": "Список загруженных картинок брался из performance.getEntriesByType — браузер хранит только 250 записей, а страница делает больше 400 запросов. Теперь ответы записывает сам тест."
+    },
+    {
+      "kind": "test",
+      "id": "Т3",
+      "where": "TC-31, TC-33, TC-34",
+      "text": "В списке слов для «понятного сообщения» не было русских формулировок сайта («нет в файлах», «страницы здесь нет», «офлайн»). Сообщения на экране были, тест их не узнавал."
+    },
+    {
+      "kind": "test",
+      "id": "Т4",
+      "where": "TC-36",
+      "text": "Первый вариант открывал главную, где ~90 файлов не попали в выборку; с докачкой без сети каждый из них тоже ждал ~76 с, и Edge упирался в 6 соединений на сервер — замер показывал больше 120 с. Тест перенесён на страницу главы, где отсутствует только проверяемая картинка."
+    },
+    {
+      "kind": "test",
+      "id": "Т5",
+      "where": "TC-22…TC-37",
+      "text": "Разбор ошибок загрузки уточнён: 404 на файл, которого нет в списках самого сайта, отнесён к поведению сайта (С1), а не к программе. Программе засчитываются только файлы, которые есть в списках сайта, но не отдаются, и прочие ошибки."
+    },
+    {
+      "kind": "test",
+      "id": "Т6",
+      "where": "TC-04, 16, 18, 19, 20",
+      "text": "На этапе 4 эти старые тесты не подключались к новой версии: у make_handler другие параметры. На этапе 5 в harness добавлен адаптер (ServeState с fill и gone, отдельная папка extra, ru и sync выключены, как в serve_once). Проверки не менялись. Результат: current — TC-19 (D3) и TC-20 (D6) не пройдены, остальные пройдены; current_fixed — все пять пройдены."
+    },
+    {
+      "kind": "note",
+      "id": "Н1",
+      "where": "разведка",
+      "text": "Режим «Зеркало» (ru-overlay.js) показывает новому устройству экран другого, если тот был активен меньше 15 с назад. Браузер, открытый сразу после закрытия другого, попадает на чужую страницу. Это задуманная функция, не сбой; в тестах у каждого теста своя user_data."
+    },
+    {
+      "kind": "note",
+      "id": "Н2",
+      "where": "TC-36 (первый вариант)",
+      "text": "Следствие D3 для читателя: при включённой докачке без сети недостающие файлы держат соединения браузера, и остальная страница грузится медленно."
+    },
+    {
+      "kind": "note",
+      "id": "Н3",
+      "where": "разведка",
+      "text": "Относительный путь в --data считается от папки программы, а не от текущей папки. При ошибочном пути программа ищет данные по всем дискам и предлагает найденную папку. В разведке это произошло один раз: программа нашла G:\\ и спросила подтверждение; ответа не было, ничего не записано (проверено)."
+    }
+  ],
   "observations": {
     "O1": "lore_trailers.json и cast.json качаются при каждом запуске: задания создаются без версии (Job без tag), а fresh() считает такие файлы устаревшими (app/v1/arkoffline.py:325). Не считаем дефектом: так задумано для маленьких файлов без версии.",
     "O2": "Если на один файл есть ссылка без версии (из HTML) и запись с версией (из пакета), метка в state.json переключается и файл качается дважды за каждый запуск. Найдено на раннем варианте учебного сайта; на реальном сайте не проверялось, в учебном контенте такая ссылка убрана."
@@ -486,5 +1211,53 @@
       ],
       "mean": 4.12
     }
+  },
+  "d3_site_real_seconds": {
+    "current": 76.3,
+    "current_fixed": 4.1
+  },
+  "d1_site_refill": {
+    "current": {
+      "code": 200,
+      "bytes": 227225,
+      "of": 454450
+    },
+    "current_fixed": {
+      "code": 200,
+      "bytes": 454450,
+      "of": 454450
+    }
+  },
+  "site_sample": {
+    "pages": {
+      "act5fun": {
+        "files": 61,
+        "missing_in_source": 0,
+        "bytes": 5114330
+      },
+      "act17d7": {
+        "files": 81,
+        "missing_in_source": 0,
+        "bytes": 6537931
+      },
+      "act3fun": {
+        "files": 85,
+        "missing_in_source": 0,
+        "bytes": 9191615
+      },
+      "comic:wandering-records-gold-of-crowns": {
+        "files": 27,
+        "missing_in_source": 0,
+        "bytes": 10016432
+      },
+      "op:char_148_nearl": {
+        "files": 212,
+        "missing_in_source": 0,
+        "bytes": 9931600
+      }
+    },
+    "files": 4539,
+    "bytes": 207949670,
+    "note": "выборка из офлайн-копии сайта; чужие материалы, не публиковать"
   }
 }
