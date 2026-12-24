@@ -1546,7 +1546,7 @@ def make_handler(root, fetcher, app, ru=None, sync=None, extra=None):
                     else:
                         log("  + докачано: %s" % path)
                 except Exception:  # noqa: BLE001 — нет интернета, просто 404
-                    gone.add(path)
+                    pass  # D6: сбой сети — не запоминаем файл как отсутствующий, позже попробуем снова
             if not os.path.exists(disk):
                 return self.plain(404, "not in offline copy", "text/plain", body)
             if path.endswith(".html") and (ru or sync):
